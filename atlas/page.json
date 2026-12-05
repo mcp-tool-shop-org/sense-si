@@ -77,48 +77,32 @@
   ],
   "changes": {
     "fileCounts": {
-      "added": 2,
-      "changed": 2,
+      "added": 0,
+      "assigned": 0,
+      "changed": 1,
       "moved": 0,
-      "parts": 2,
-      "removed": 0
+      "parts": 1,
+      "removed": 0,
+      "unassigned": 0
     },
     "items": [
       {
-        "kind": "landing",
-        "sentence": "CHANGELOG.md is now read by packages/eyes/atlas/statistics.json and packages/eyes/atlas/structure.json.",
-        "subjects": [
-          "CHANGELOG.md",
-          "packages/eyes/atlas/statistics.json",
-          "packages/eyes/atlas/structure.json"
-        ]
-      },
-      {
-        "kind": "landing",
-        "sentence": "SECURITY.md is now read by packages/eyes/atlas/statistics.json and packages/eyes/atlas/structure.json.",
-        "subjects": [
-          "SECURITY.md",
-          "packages/eyes/atlas/statistics.json",
-          "packages/eyes/atlas/structure.json"
-        ]
-      },
-      {
         "kind": "counts",
-        "sentence": "2 files added and 2 changed content, across 2 parts.",
+        "sentence": "Nothing structural changed since 2026-12-05; 1 file changed content.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "c52316e31cbb086128f7cd7f22cb836ce6bee663",
-      "generatedAt": "2026-11-11T22:40:16.968Z"
+      "commit": "fbcca92d978531224c4dbee79f5275b3dd21339e",
+      "generatedAt": "2026-12-05T18:47:47.049Z"
     },
-    "unchanged": false
+    "unchanged": true
   },
   "changesTogether": [
     {
       "a": "src/ai_eyes_mcp/server.py",
       "b": "tests/test_server_ci.py",
-      "either": 9,
+      "either": 14,
       "partLabels": [
         null,
         null
@@ -128,30 +112,15 @@
         null
       ],
       "relation": "unassigned",
-      "shared": 6
-    },
-    {
-      "a": "src/ai_eyes_mcp/engine.py",
-      "b": "tests/test_engine_ci.py",
-      "either": 9,
-      "partLabels": [
-        null,
-        null
-      ],
-      "parts": [
-        null,
-        null
-      ],
-      "relation": "unassigned",
-      "shared": 5
+      "shared": 7
     }
   ],
   "changesTogetherNote": [
     "Confidence is low: fewer than 25 source files reach 10 revisions in the window.",
-    "Window: 180 days; a pair counts from 3 shared commits, since 0 source files reach 10 revisions; the floor rises to 10 when 25 do."
+    "Window: 180 days; a pair counts from 3 shared commits, since 2 source files reach 10 revisions; the floor rises to 10 when 25 do."
   ],
   "changesTogetherWithTests": 0,
-  "commit": "fbcca92d978531224c4dbee79f5275b3dd21339e",
+  "commit": "514d579ee042b987303b7b1a2ca8d5f69120cada",
   "defaultBranch": "main",
   "derived": "7 parts, mostly Python (28 files), CSS (2), TypeScript (2), Astro (1), JavaScript (1) and shell (1). Work enters through 2 doors; the busiest is CI, which reaches 4 parts. People run ai-eyes.",
   "doors": [
@@ -261,7 +230,7 @@
       "to": "ears"
     }
   ],
-  "engine": "1.26.0",
+  "engine": "1.28.0",
   "generated": [
     {
       "block": true,
@@ -283,7 +252,7 @@
       ]
     }
   ],
-  "generatedAt": "2026-12-05T18:47:47.049Z",
+  "generatedAt": "2026-12-05T19:24:03.332Z",
   "limits": [
     "6 reads use paths built at run time and are not named here.",
     "3 writes and 11 reads go to a path their caller passes, not to this repository.",
