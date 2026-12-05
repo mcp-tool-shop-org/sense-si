@@ -9,7 +9,7 @@
       "externals": 0,
       "files": [
         {
-          "hash": "065c25817ad4adc5aeb4cc1d0c272968ec84568b9c3b5833fc4aaa7b9aaa31d7",
+          "hash": "5e52c849b8c72c2b5dbb603d90168d895cbde46cb2475d9b3d5b0bb0db9e8f9e",
           "path": ".github/workflows/ci.yml"
         }
       ],
@@ -288,6 +288,7 @@
             "packages/decisions/src/decisions/kev.py"
           ],
           "path": "packages/decisions/tests/test_client.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -298,7 +299,8 @@
           "importsFiles": [
             "tools/coverage_bar.py"
           ],
-          "path": "packages/decisions/tests/test_coverage_bar.py"
+          "path": "packages/decisions/tests/test_coverage_bar.py",
+          "pytestStyle": true
         },
         {
           "exports": [
@@ -324,6 +326,7 @@
             "packages/decisions/src/decisions/kev.py"
           ],
           "path": "packages/decisions/tests/test_kev.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         }
       ],
@@ -722,7 +725,8 @@
           "importsFiles": [
             "tools/phrase_calibration.py"
           ],
-          "path": "packages/ears/tests/test_calibration_rule.py"
+          "path": "packages/ears/tests/test_calibration_rule.py",
+          "pytestStyle": true
         },
         {
           "exports": [
@@ -749,7 +753,8 @@
             "packages/ears/src/ai_ears/record.py",
             "tools/decision_learning.py"
           ],
-          "path": "packages/ears/tests/test_decision_learning.py"
+          "path": "packages/ears/tests/test_decision_learning.py",
+          "pytestStyle": true
         },
         {
           "exports": [
@@ -777,6 +782,7 @@
             "packages/ears/src/ai_ears/record.py"
           ],
           "path": "packages/ears/tests/test_questions.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -807,6 +813,7 @@
             "packages/ears/src/ai_ears/record.py"
           ],
           "path": "packages/ears/tests/test_record.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         }
       ],
@@ -951,6 +958,58 @@
         },
         {
           "hash": "3a79af2f0dfcdb4e6da6bddab3ef3e0e1144d0a309bd8bda92e352f8ea2922f1",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 2,
+              "names": [
+                {
+                  "name": "defineConfig"
+                }
+              ],
+              "purl": "pkg:npm/astro",
+              "specifier": "astro/config",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 3,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/%40astrojs/starlight",
+              "specifier": "@astrojs/starlight",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 4,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/%40tailwindcss/vite",
+              "specifier": "@tailwindcss/vite",
+              "typeOnly": false
+            }
+          ],
+          "packages": [
+            {
+              "manifest": "packages/eyes/site/package.json",
+              "purl": "pkg:npm/%40astrojs/starlight"
+            },
+            {
+              "manifest": "packages/eyes/site/package.json",
+              "purl": "pkg:npm/%40tailwindcss/vite"
+            },
+            {
+              "manifest": "packages/eyes/site/package.json",
+              "purl": "pkg:npm/astro"
+            }
+          ],
           "path": "packages/eyes/site/astro.config.mjs"
         },
         {
@@ -968,6 +1027,38 @@
         {
           "constantOnly": true,
           "hash": "ee756dfba4122d2acc94a39b2555d9f200fff56a87a8c0b10f9cd01df26a8b62",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 2,
+              "names": [
+                {
+                  "name": "docsLoader"
+                }
+              ],
+              "purl": "pkg:npm/%40astrojs/starlight",
+              "specifier": "@astrojs/starlight/loaders",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 3,
+              "names": [
+                {
+                  "name": "docsSchema"
+                }
+              ],
+              "purl": "pkg:npm/%40astrojs/starlight",
+              "specifier": "@astrojs/starlight/schema",
+              "typeOnly": false
+            }
+          ],
+          "packages": [
+            {
+              "manifest": "packages/eyes/site/package.json",
+              "purl": "pkg:npm/%40astrojs/starlight"
+            }
+          ],
           "path": "packages/eyes/site/src/content.config.ts"
         },
         {
@@ -992,6 +1083,92 @@
         },
         {
           "hash": "391533713539035d3c92282579d43de0f137067867fdb502d7eaea3c74601d2a",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 3,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/%40mcptoolshop/site-theme",
+              "specifier": "@mcptoolshop/site-theme/components/BaseLayout.astro",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 4,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/%40mcptoolshop/site-theme",
+              "specifier": "@mcptoolshop/site-theme/components/Hero.astro",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 5,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/%40mcptoolshop/site-theme",
+              "specifier": "@mcptoolshop/site-theme/components/Section.astro",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 6,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/%40mcptoolshop/site-theme",
+              "specifier": "@mcptoolshop/site-theme/components/FeatureGrid.astro",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 7,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/%40mcptoolshop/site-theme",
+              "specifier": "@mcptoolshop/site-theme/components/DataTable.astro",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 8,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/%40mcptoolshop/site-theme",
+              "specifier": "@mcptoolshop/site-theme/components/CodeCardGrid.astro",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 9,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/%40mcptoolshop/site-theme",
+              "specifier": "@mcptoolshop/site-theme/components/ApiList.astro",
+              "typeOnly": false
+            }
+          ],
           "importOrder": [
             "packages/eyes/site/src/styles/global.css",
             "packages/eyes/site/src/site-config.ts"
@@ -1000,11 +1177,38 @@
             "packages/eyes/site/src/site-config.ts",
             "packages/eyes/site/src/styles/global.css"
           ],
+          "packages": [
+            {
+              "manifest": "packages/eyes/site/package.json",
+              "purl": "pkg:npm/%40mcptoolshop/site-theme"
+            }
+          ],
           "path": "packages/eyes/site/src/pages/index.astro"
         },
         {
           "constantOnly": true,
           "hash": "08b63213b4cdbb95de68f44ed881f8db48004c5c072dc11dc87152c479f23c19",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 1,
+              "names": [
+                {
+                  "name": "SiteConfig",
+                  "type": true
+                }
+              ],
+              "purl": "pkg:npm/%40mcptoolshop/site-theme",
+              "specifier": "@mcptoolshop/site-theme",
+              "typeOnly": true
+            }
+          ],
+          "packages": [
+            {
+              "manifest": "packages/eyes/site/package.json",
+              "purl": "pkg:npm/%40mcptoolshop/site-theme"
+            }
+          ],
           "path": "packages/eyes/site/src/site-config.ts"
         },
         {
@@ -1602,6 +1806,7 @@
             "packages/eyes/src/ai_eyes_mcp/server.py"
           ],
           "path": "packages/eyes/tests/test_ci_gates.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -1612,6 +1817,7 @@
             "packages/eyes/tests/conftest.py"
           ],
           "path": "packages/eyes/tests/test_edge_cases.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -1651,6 +1857,7 @@
             "packages/eyes/tests/conftest.py"
           ],
           "path": "packages/eyes/tests/test_engine_ci.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -1660,6 +1867,7 @@
             "packages/eyes/tests/conftest.py"
           ],
           "path": "packages/eyes/tests/test_engine_dogfood.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -1702,6 +1910,7 @@
             "packages/eyes/src/ai_eyes_mcp/__main__.py"
           ],
           "path": "packages/eyes/tests/test_forward_ci.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -1734,6 +1943,7 @@
             "packages/eyes/tests/conftest.py"
           ],
           "path": "packages/eyes/tests/test_server_ci.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -1744,6 +1954,7 @@
             "packages/eyes/tests/test_ci_gates.py"
           ],
           "path": "packages/eyes/tests/test_tools_dogfood.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -2441,9 +2652,9 @@
       "to": "ears"
     }
   ],
-  "engine": "1.26.0",
+  "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "fbcca92d978531224c4dbee79f5275b3dd21339e",
+    "commit": "514d579ee042b987303b7b1a2ca8d5f69120cada",
     "tracked": 115
   },
   "landings": [
@@ -3051,7 +3262,71 @@
       "writers": []
     }
   ],
+  "manifests": [
+    {
+      "name": "site",
+      "path": "packages/eyes/site/package.json",
+      "private": true,
+      "role": "other",
+      "roleFrom": "no workspace lists it and no install step Atlas reads runs in its directory",
+      "version": "0.0.1"
+    }
+  ],
   "overlaps": [],
+  "packageDependencies": [
+    {
+      "field": "dependencies",
+      "kind": "registry",
+      "manifest": "packages/eyes/site/package.json",
+      "name": "@astrojs/starlight",
+      "purl": "pkg:npm/%40astrojs/starlight",
+      "range": "^0.42.1",
+      "version": "0.42.6",
+      "versionFrom": "packages/eyes/site/package-lock.json"
+    },
+    {
+      "field": "dependencies",
+      "kind": "registry",
+      "manifest": "packages/eyes/site/package.json",
+      "name": "@mcptoolshop/site-theme",
+      "purl": "pkg:npm/%40mcptoolshop/site-theme",
+      "range": "^2.2.0",
+      "version": "2.2.0",
+      "versionFrom": "packages/eyes/site/package-lock.json"
+    },
+    {
+      "field": "dependencies",
+      "kind": "registry",
+      "manifest": "packages/eyes/site/package.json",
+      "name": "@tailwindcss/vite",
+      "purl": "pkg:npm/%40tailwindcss/vite",
+      "range": "^4.2.0",
+      "version": "4.3.3",
+      "versionFrom": "packages/eyes/site/package-lock.json"
+    },
+    {
+      "field": "dependencies",
+      "kind": "registry",
+      "manifest": "packages/eyes/site/package.json",
+      "name": "astro",
+      "purl": "pkg:npm/astro",
+      "range": "^7.4.14",
+      "version": "7.4.14",
+      "versionFrom": "packages/eyes/site/package-lock.json"
+    },
+    {
+      "field": "dependencies",
+      "kind": "registry",
+      "manifest": "packages/eyes/site/package.json",
+      "name": "tailwindcss",
+      "purl": "pkg:npm/tailwindcss",
+      "range": "^4.2.0",
+      "version": "4.3.3",
+      "versionFrom": "packages/eyes/site/package-lock.json"
+    }
+  ],
+  "packageFacts": 1,
+  "packagesPublished": [],
   "submodules": [],
   "symlinks": [],
   "testFiles": 33,
