@@ -954,11 +954,11 @@
           "path": "packages/eyes/site/astro.config.mjs"
         },
         {
-          "hash": "01b4c7259256650c2f468783bdaf2d5edbf6ac868174322bc113e2b7667c47bb",
+          "hash": "14332938d0fcfb8c84e28150c0179f95b793ed967dc59fdc99c0757cce5ad262",
           "path": "packages/eyes/site/package-lock.json"
         },
         {
-          "hash": "de4b9d60c9cb82ead73c183b6eeda0850e6028dda883f1d55cbf6706f44d40cb",
+          "hash": "d1dc6e98bd03651ba3a1af63a3f522528a9dd6d319a8a200ed1aadb6fc01e99e",
           "path": "packages/eyes/site/package.json"
         },
         {
@@ -1780,12 +1780,20 @@
           "path": ".gitignore"
         },
         {
+          "hash": "4a09033c675ea44d4e5656c819607a556b4a559f6cbb0d1e69dfdaf8560bd345",
+          "path": "CHANGELOG.md"
+        },
+        {
           "hash": "367e5141e4f5884e5791c4021f33a9faa958840a5decf44e1b273a87aad1c459",
           "path": "LICENSE"
         },
         {
           "hash": "f65a339bb97e72bbdc1da3a6b5ff6dd6faff3ca1d7b9150be94626bafbf21d77",
           "path": "README.md"
+        },
+        {
+          "hash": "3b3d5057bee55c661761b4960a7bc91e9a5d9659da73195ebf5b0bbc049a7e27",
+          "path": "SECURITY.md"
         },
         {
           "hash": "fbebd5f3d08e8028d7c1209480928ac2c5cb99cbdf034462f0c41c7105debbdd",
@@ -2435,8 +2443,8 @@
   ],
   "engine": "1.26.0",
   "generatedFrom": {
-    "commit": "c52316e31cbb086128f7cd7f22cb836ce6bee663",
-    "tracked": 113
+    "commit": "fbcca92d978531224c4dbee79f5275b3dd21339e",
+    "tracked": 115
   },
   "landings": [
     {
@@ -2500,6 +2508,22 @@
           "confidence": "text"
         }
       ],
+      "target": "CHANGELOG.md",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": "packages/eyes/atlas/statistics.json",
+          "call": "literal",
+          "confidence": "text"
+        },
+        {
+          "by": "packages/eyes/atlas/structure.json",
+          "call": "literal",
+          "confidence": "text"
+        }
+      ],
       "target": "LICENSE",
       "writers": []
     },
@@ -2522,6 +2546,22 @@
         }
       ],
       "target": "README.md",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": "packages/eyes/atlas/statistics.json",
+          "call": "literal",
+          "confidence": "text"
+        },
+        {
+          "by": "packages/eyes/atlas/structure.json",
+          "call": "literal",
+          "confidence": "text"
+        }
+      ],
+      "target": "SECURITY.md",
       "writers": []
     },
     {
