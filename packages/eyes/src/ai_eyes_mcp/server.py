@@ -21,6 +21,7 @@ from typing import Annotated
 
 from fastmcp import FastMCP
 from fastmcp.exceptions import ToolError
+from mcp.types import ToolAnnotations
 from pydantic import Field
 
 from ai_eyes_mcp.engine import (
@@ -162,10 +163,43 @@ def _ensure_engine_ready() -> None:
 
 
 # ---------------------------------------------------------------------------
+# Tool annotations
+#
+# Behaviour audit (anti-"Caution" sweep): every tool below is a pure READ-ONLY
+# measurement. Each handler — and the engine helpers it calls — only reads: it
+# opens image files, runs a SigLIP2 forward pass, and returns a score. There is
+# NO subprocess execution, NO filesystem write/delete, and NO mutation of
+# caller state anywhere on these paths. The in-process embedding cache is
+# memory-only (no disk, no sidecar), and eyes_status does not even load the
+# model. Hence every tool shares one honest, fully explicit hint set:
+#
+#   readOnlyHint    = True   nothing is created, modified, or deleted.
+#   destructiveHint = False  read-only ⇒ cannot be destructive.
+#   idempotentHint  = True   inference on a SHA-pinned revision is
+#                            deterministic; repeating a call changes nothing.
+#   openWorldHint   = False  closed domain — local image files scored against a
+#                            SHA-pinned local model. The one-off first-run
+#                            weight download is a read-through cache fill, not
+#                            an open-ended external interaction, and there is no
+#                            runtime network egress (see SECURITY.md).
+#
+# All four booleans are declared EXPLICITLY (never left to spec defaults) on
+# every registered tool via this shared constant, so tools/list emits all four.
+# ---------------------------------------------------------------------------
+
+_READ_ONLY_ANNOTATIONS = ToolAnnotations(
+    readOnlyHint=True,
+    destructiveHint=False,
+    idempotentHint=True,
+    openWorldHint=False,
+)
+
+
+# ---------------------------------------------------------------------------
 # Tools
 # ---------------------------------------------------------------------------
 
-@mcp.tool
+@mcp.tool(annotations=_READ_ONLY_ANNOTATIONS)
 def image_contains(
     image_path: Annotated[str, Field(description="Absolute path to the image file")],
     query: Annotated[str, Field(description="What to look for (e.g. 'a person holding a sword', 'a login button', 'a red car')")],
@@ -211,7 +245,7 @@ def image_contains(
     }
 
 
-@mcp.tool
+@mcp.tool(annotations=_READ_ONLY_ANNOTATIONS)
 def image_classify(
     image_path: Annotated[str, Field(description="Absolute path to the image file")],
     labels: Annotated[list[str], Field(description="Candidate labels to score (e.g. ['cat', 'dog', 'bird'])")],
@@ -266,7 +300,7 @@ def image_classify(
     }
 
 
-@mcp.tool
+@mcp.tool(annotations=_READ_ONLY_ANNOTATIONS)
 def image_compare(
     image_a: Annotated[str, Field(description="Absolute path to the first image")],
     image_b: Annotated[str, Field(description="Absolute path to the second image")],
@@ -322,7 +356,7 @@ def image_compare(
     return payload
 
 
-@mcp.tool
+@mcp.tool(annotations=_READ_ONLY_ANNOTATIONS)
 def image_rank(
     reference: Annotated[str, Field(description="Absolute path to the reference image")],
     candidates: Annotated[list[str], Field(description="Candidate image paths to rank against the reference")],
@@ -405,7 +439,7 @@ def image_rank(
     }
 
 
-@mcp.tool
+@mcp.tool(annotations=_READ_ONLY_ANNOTATIONS)
 def image_score_batch(
     image_paths: Annotated[list[str], Field(description="List of absolute image file paths")],
     query: Annotated[str, Field(description="What to look for in each image")],
@@ -482,7 +516,7 @@ def image_score_batch(
     return response
 
 
-@mcp.tool
+@mcp.tool(annotations=_READ_ONLY_ANNOTATIONS)
 def eyes_status() -> dict:
     """Check ai-eyes server status.
 
@@ -519,7 +553,7 @@ def eyes_status() -> dict:
     return result
 
 
-@mcp.tool
+@mcp.tool(annotations=_READ_ONLY_ANNOTATIONS)
 def image_verify(
     image_path: Annotated[str, Field(description="Absolute path to the image file")],
     target: Annotated[str, Field(description="The hypothesis to verify (e.g. 'a knight with a sword')")],
@@ -554,7 +588,7 @@ def image_verify(
     return result
 
 
-@mcp.tool
+@mcp.tool(annotations=_READ_ONLY_ANNOTATIONS)
 def eyes_selftest() -> dict:
     """Self-test the instrument: run the model on a few bundled reference images
     and confirm the expected orderings hold — proves the install loaded correctly
