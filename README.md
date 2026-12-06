@@ -1,5 +1,7 @@
 # sense-si
 
+[![M8ven Score](https://m8ven.ai/badge/mcp/mcp-tool-shop-org/sense-si)](https://m8ven.ai/mcp/mcp-tool-shop-org/sense-si?s=readme)
+
 sense-si is the Python home for the seeing and hearing instruments. It is not a Rust port of ai-eyes. A Rust port would be a different project.
 
 Two instruments, and one juror that can read what they write:
