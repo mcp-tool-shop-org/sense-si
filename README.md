@@ -2,6 +2,7 @@
 
 [![M8ven Score](https://m8ven.ai/badge/mcp/mcp-tool-shop-org/sense-si)](https://m8ven.ai/mcp/mcp-tool-shop-org/sense-si?s=readme)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/mcp-tool-shop-org/sense-si/badge)](https://scorecard.dev/viewer/?uri=github.com/mcp-tool-shop-org/sense-si)
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/17754/badge)](https://www.bestpractices.dev/projects/17754)
 
 sense-si is the Python home for the seeing and hearing instruments. It is not a Rust port of ai-eyes. A Rust port would be a different project.
 
