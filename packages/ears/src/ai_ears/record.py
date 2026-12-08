@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import math
 from dataclasses import dataclass
 
 GATE_KEYS = frozenset({"pass", "fail"})
@@ -312,6 +313,20 @@ class HearingRecord:
         return body
 
 
+def _opt_finite_float(value: object) -> float | None:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    number = float(value)
+    return number if math.isfinite(number) else None
+
+
+def _finite_float(value: object, what: str) -> float:
+    number = _opt_finite_float(value)
+    if number is None:
+        raise EarsError(f"{what} is not a finite number")
+    return number
+
+
 def _obs(row: dict, keys: tuple[str, ...]) -> tuple[tuple[str, float | str], ...]:
     found: list[tuple[str, float | str]] = []
     for key in keys:
@@ -319,7 +334,9 @@ def _obs(row: dict, keys: tuple[str, ...]) -> tuple[tuple[str, float | str], ...
         if isinstance(value, bool) or value is None:
             continue
         if isinstance(value, (int, float)):
-            found.append((key, float(value)))
+            number = float(value)
+            if math.isfinite(number):
+                found.append((key, number))
         elif isinstance(value, str) and value:
             found.append((key, value))
     return tuple(found)
@@ -328,27 +345,33 @@ def _obs(row: dict, keys: tuple[str, ...]) -> tuple[tuple[str, float | str], ...
 def _timing_rows(receipt: dict) -> tuple[Measure, ...]:
     if "table" not in receipt:
         raise EarsError("timing receipt has no table")
+    raw_table = receipt.get("table")
+    if raw_table is not None and not isinstance(raw_table, list):
+        raise EarsError("timing table must be a list")
     revision = detector_revision(receipt.get("detector"))
     incomplete = revision == ""
-    aligner = (receipt.get("checks") or {}).get("aligner_cross_check") or {}
-    offset = aligner.get("offset_ms")
+    checks = receipt.get("checks")
+    raw_aligner = checks.get("aligner_cross_check") if isinstance(checks, dict) else None
+    aligner = raw_aligner if isinstance(raw_aligner, dict) else {}
+    offset = _opt_finite_float(aligner.get("offset_ms"))
     measured = aligner.get("measured_from")
     rows: list[Measure] = []
-    for row in receipt.get("table") or []:
-        if "err_ms" not in row:
-            raise EarsError(f"clock row {row.get('id')!r} has no err_ms")
+    for row in raw_table or []:
+        if not isinstance(row, dict) or "err_ms" not in row:
+            label = row.get("id") if isinstance(row, dict) else None
+            raise EarsError(f"clock row {label!r} has no err_ms")
         # A missing method still means the rise detector looked and found no onset.
         method = str(row.get("method") or "rise")
         instrument = "rise_onset" if method == "rise" else method
         cross = None
-        aligner_err = row.get("aligner_err_ms")
-        if isinstance(aligner_err, (int, float)) and not isinstance(aligner_err, bool):
+        aligner_err = _opt_finite_float(row.get("aligner_err_ms"))
+        if aligner_err is not None:
             cross = CrossCheck(
                 instrument="hubertfa",
                 revision="",
-                value=float(aligner_err),
+                value=aligner_err,
                 incomplete=True,
-                offset_ms=float(offset) if isinstance(offset, (int, float)) and not isinstance(offset, bool) else None,
+                offset_ms=offset,
                 measured_from=int(measured) if isinstance(measured, int) and not isinstance(measured, bool) else None,
             )
         token = row.get("cross_check")
@@ -363,7 +386,7 @@ def _timing_rows(receipt: dict) -> tuple[Measure, ...]:
                 reason = raw_reason
             value = None
         else:
-            value = float(err)
+            value = _finite_float(err, f"clock row {row.get('id')!r} err_ms")
         observations = list(_obs(row, ("lyric", "t_score", "t_vowel", "dip_db", "peak")))
         if reason:
             observations.append(("state_reason", reason))
@@ -387,12 +410,16 @@ def _timing_rows(receipt: dict) -> tuple[Measure, ...]:
 def _pitch_rows(receipt: dict) -> tuple[tuple[Measure, ...], TakeTuning]:
     if "rows" not in receipt:
         raise EarsError("pitch receipt has no rows")
+    raw_rows = receipt.get("rows")
+    if raw_rows is not None and not isinstance(raw_rows, list):
+        raise EarsError("pitch rows must be a list")
     tracker = receipt.get("tracker")
     instrument = tracker.strip() if isinstance(tracker, str) else ""
     rows: list[Measure] = []
-    for row in receipt.get("rows") or []:
-        if "cents_median" not in row:
-            raise EarsError(f"pitch row {row.get('id')!r} has no cents_median")
+    for row in raw_rows or []:
+        if not isinstance(row, dict) or "cents_median" not in row:
+            label = row.get("id") if isinstance(row, dict) else None
+            raise EarsError(f"pitch row {label!r} has no cents_median")
         status = row.get("status")
         state = None
         reason = ""
@@ -414,7 +441,7 @@ def _pitch_rows(receipt: dict) -> tuple[tuple[Measure, ...], TakeTuning]:
         elif median is None:
             raise EarsError(f"pitch row {row.get('id')!r} has no numeric cents_median")
         else:
-            value = float(median)
+            value = _finite_float(median, f"pitch row {row.get('id')!r} cents_median")
         rows.append(
             Measure(
                 value=value,
@@ -427,15 +454,13 @@ def _pitch_rows(receipt: dict) -> tuple[tuple[Measure, ...], TakeTuning]:
                 measurement_state=state,
             )
         )
-    offset = receipt.get("global_offset_cents")
-    scatter = receipt.get("scatter_sd_cents")
     # The receipt names the tracker and does not pin a build, so the revision stays empty.
     tuning = TakeTuning(
         instrument=instrument,
         revision="",
         incomplete=True,
-        global_offset_cents=float(offset) if isinstance(offset, (int, float)) and not isinstance(offset, bool) else None,
-        scatter_sd_cents=float(scatter) if isinstance(scatter, (int, float)) and not isinstance(scatter, bool) else None,
+        global_offset_cents=_opt_finite_float(receipt.get("global_offset_cents")),
+        scatter_sd_cents=_opt_finite_float(receipt.get("scatter_sd_cents")),
     )
     return tuple(rows), tuning
 
@@ -448,6 +473,8 @@ def _sha(receipt: dict) -> str:
 
 def transcript_from_scores(document: dict, take_id: str, phrase_index: str = "0") -> Transcript:
     """The listener block is the transcript's instrument revision. pitch_fails is a gate tally and is not read."""
+    if not isinstance(document, dict):
+        raise EarsError("phrase scores must be an object")
     listener = document.get("listener")
     if not isinstance(listener, dict):
         raise EarsError("phrase scores have no listener")
@@ -455,17 +482,17 @@ def transcript_from_scores(document: dict, take_id: str, phrase_index: str = "0"
         phrase = document["takes"][take_id]["phrases"][str(phrase_index)]
     except (KeyError, TypeError) as err:
         raise EarsError(f"phrase scores have no phrase {phrase_index!r} on {take_id}") from err
+    if not isinstance(phrase, dict):
+        raise EarsError(f"phrase scores have no phrase {phrase_index!r} on {take_id}")
     revision = _revision({key: listener[key] for key in LISTENER_KEYS if key in listener})
     observations: list[tuple[str, float | str | int]] = []
     for key in PHRASE_OBSERVATIONS:
         value = phrase.get(key)
         if isinstance(value, bool) or value is None:
             continue
-        if isinstance(value, int) and not isinstance(value, bool):
-            observations.append((key, value))
-        elif isinstance(value, float):
-            observations.append((key, value))
-        elif isinstance(value, str):
+        if isinstance(value, (int, float)) and not math.isfinite(float(value)):
+            continue
+        if isinstance(value, (int, float, str)):
             observations.append((key, value))
     return Transcript(
         text=str(phrase.get("heard") or ""),
@@ -488,7 +515,10 @@ def review_marks(document: dict | list) -> tuple[ReviewMark, ...]:
         if isinstance(entries, dict):
             for entry in entries.values():
                 if isinstance(entry, dict):
-                    raw.extend(entry.get("marks") or [])
+                    entry_marks = entry.get("marks")
+                    if entry_marks is not None and not isinstance(entry_marks, list):
+                        raise EarsError("review marks entry must be a list")
+                    raw.extend(entry_marks or [])
                 elif isinstance(entry, list):
                     raw.extend(entry)
         elif isinstance(entries, list):
@@ -503,10 +533,14 @@ def review_marks(document: dict | list) -> tuple[ReviewMark, ...]:
             raise EarsError("a review mark needs a time")
         by = mark.get("by") if isinstance(mark.get("by"), dict) else {}
         level = by.get("level") or "listener"
-        cats = mark.get("cats") or []
+        cats = mark.get("cats")
+        if cats is None:
+            cats = []
+        elif not isinstance(cats, (list, tuple)):
+            raise EarsError("review mark cats must be a list")
         marks.append(
             ReviewMark(
-                t=float(mark["t"]),
+                t=_finite_float(mark["t"], "review mark time"),
                 note=str(mark.get("note") or ""),
                 level=str(level),
                 cats=tuple(str(cat) for cat in cats),
@@ -570,9 +604,7 @@ def from_jam_take(
 
 
 def _evidence_number(value: object) -> float | None:
-    if isinstance(value, bool) or not isinstance(value, (int, float)):
-        return None
-    return float(value)
+    return _opt_finite_float(value)
 
 
 def _evidence_count(value: object, where: str) -> int:
@@ -609,7 +641,7 @@ def phrase_evidence(document: dict, index: int) -> PhraseEvidence:
         raise EarsError("phrase evidence has no phrases")
     found = None
     for row in phrases:
-        if isinstance(row, dict) and row.get("index") == index:
+        if isinstance(row, dict) and not isinstance(row.get("index"), bool) and row.get("index") == index:
             found = row
             break
     if not isinstance(found, dict):

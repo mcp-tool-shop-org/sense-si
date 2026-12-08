@@ -2,6 +2,8 @@ import json
 
 import pytest
 
+from ai_ears.questions import load_question_result, phrase_clean, which_take
+from ai_ears.record import EarsError, HearingRecord, Measure
 from decisions import (
     KEV_MODEL,
     KEV_REVISION,
@@ -14,9 +16,6 @@ from decisions import (
     create_decisions_client,
 )
 from decisions.client import FetchResponse
-
-from ai_ears.questions import load_question_result, phrase_clean, which_take
-from ai_ears.record import EarsError, HearingRecord, Measure
 
 INSTRUCTIONS = "Compare the measurements in the record."
 CLEAN = "Is the pitch median within 20 cents and the onset offset within 40 ms?"

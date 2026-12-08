@@ -20,10 +20,18 @@ boundaries:
     globs:
       - packages/eyes/**
     role: code
+  - name: fuzz
+    globs:
+      - fuzz/**
+    role: test
   - name: root
     globs:
       - "*"
     role: config
+  - name: tests
+    globs:
+      - tests/**
+    role: test
   - name: tools
     globs:
       - tools/**

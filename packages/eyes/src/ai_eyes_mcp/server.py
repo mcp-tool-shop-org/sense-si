@@ -25,16 +25,16 @@ from mcp.types import ToolAnnotations
 from pydantic import Field
 
 from ai_eyes_mcp.engine import (
-    SigLIPEngine,
     DEFAULT_CACHE_DIR,
     DEFAULT_DEVICE,
     DEFAULT_DTYPE,
     DEFAULT_THRESHOLD,
-    round_preserving_gt,
-    display_round,
-    configure_logging,
+    SigLIPEngine,
     confidence_from_magnitude,
+    configure_logging,
+    display_round,
     round_margin,
+    round_preserving_gt,
 )
 
 logger = logging.getLogger("ai_eyes_mcp")
@@ -81,6 +81,11 @@ def _parse_baseline_pairs(baselines) -> list[tuple[str, str]] | None:
     """Caller-supplied 'these are not a match' pairs. None/empty → no floor."""
     if not baselines:
         return None
+    if not isinstance(baselines, (list, tuple)):
+        raise ToolError(
+            "baselines must be a list of [path_a, path_b] image path pairs; got "
+            f"{type(baselines).__name__}"
+        )
     pairs: list[tuple[str, str]] = []
     for item in baselines:
         # Validate the TYPE, not only the length. `len(item) != 2` is False for
@@ -92,7 +97,7 @@ def _parse_baseline_pairs(baselines) -> list[tuple[str, str]] | None:
         if (
             not isinstance(item, (list, tuple))
             or len(item) != 2
-            or not all(isinstance(p, str) and p.strip() for p in item)
+            or not all(isinstance(p, str) and p.strip() and "\x00" not in p for p in item)
         ):
             raise ToolError(
                 "each baseline must be a pair of image paths "

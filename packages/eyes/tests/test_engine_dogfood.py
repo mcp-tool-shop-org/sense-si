@@ -701,7 +701,7 @@ class TestConcurrency:
                 score = future.result()
                 results[(path, query)] = score
 
-        for (path, query), score in results.items():
+        for (_path, query), score in results.items():
             assert isinstance(score, float), (
                 f"Expected float, got {type(score)} for query '{query}'"
             )

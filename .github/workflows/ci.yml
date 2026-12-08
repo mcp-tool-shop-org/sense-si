@@ -10,7 +10,10 @@ on:
     paths:
       - 'packages/**'
       - 'tools/**'
+      - 'fuzz/**'
+      - 'tests/**'
       - 'pyproject.toml'
+      - 'uv.lock'
       - 'codecov.yml'
       - '.github/workflows/**'
   pull_request:
@@ -38,25 +41,26 @@ jobs:
         python-version: ['3.11', '3.12']
     steps:
       - name: Checkout
-        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - name: Set up Python ${{ matrix.python-version }}
-        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+      - name: Set up uv and Python ${{ matrix.python-version }}
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
+          enable-cache: true
           python-version: ${{ matrix.python-version }}
 
-      - name: Install pytest
-        run: |
-          python -m pip install pytest pytest-cov
-          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
-          python -m pip install fastmcp 'transformers>=4.45' 'pillow>=10' 'numpy>=1.24'
+      - name: Sync dependencies
+        run: uv sync --frozen --all-extras --dev
+
+      - name: Lint (ruff)
+        run: uv run ruff check .
 
       - name: pytest
         run: |
-          python -m pytest -m "not dogfood and not kev" --cov=ai_ears --cov=decisions --cov=ai_eyes_mcp --cov-branch --cov-report=term-missing --cov-report=xml --cov-fail-under=90
-          python tools/coverage_bar.py coverage.xml 90
+          uv run pytest -W error -m "not dogfood and not kev" --cov=ai_ears --cov=decisions --cov=ai_eyes_mcp --cov-branch --cov-report=term-missing --cov-report=xml --cov-fail-under=90
+          uv run python tools/coverage_bar.py coverage.xml 90
 
       - name: Upload coverage
         if: matrix.python-version == '3.12'
@@ -72,12 +76,12 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Checkout
-        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
       - name: Set up Node
-        uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '22'
 

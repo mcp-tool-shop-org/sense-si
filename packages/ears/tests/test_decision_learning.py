@@ -8,6 +8,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "tools"))
 
 import decision_learning as study
+
 from ai_ears.record import HearingRecord, JoinReading, Measure, PhraseEvidence, ReviewMark, Transcript
 
 

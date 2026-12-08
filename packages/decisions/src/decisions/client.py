@@ -15,8 +15,8 @@ import json
 import math
 import urllib.error
 import urllib.request
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
-from typing import Callable, Mapping, Sequence, Union
 
 PINNED_MODEL = "typesafe/jev-1.13"
 PINNED_DATE = "jev-1.13-20260917"
@@ -79,7 +79,7 @@ class ScoreQuestion:
         }
 
 
-DecisionQuestion = Union[NoulQuestion, ChoiceQuestion, ScoreQuestion]
+DecisionQuestion = NoulQuestion | ChoiceQuestion | ScoreQuestion
 
 
 @dataclass(frozen=True)
@@ -105,7 +105,7 @@ class ScoreAnswer:
     type: str = "score"
 
 
-DecisionAnswer = Union[NoulAnswer, ChoiceAnswer, ScoreAnswer]
+DecisionAnswer = NoulAnswer | ChoiceAnswer | ScoreAnswer
 
 
 @dataclass(frozen=True)
@@ -310,7 +310,7 @@ def create_decisions_client(
                 )
                 continue
             returned = parsed.get("model", PINNED_MODEL)
-            if returned not in ACCEPTED_ANSWER_MODELS:
+            if not isinstance(returned, str) or returned not in ACCEPTED_ANSWER_MODELS:
                 raise DecisionsError(
                     f"refused model {returned!r} on the answer; not replayable",
                     "the response model does not match the pin",

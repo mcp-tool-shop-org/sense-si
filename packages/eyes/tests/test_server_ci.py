@@ -15,15 +15,14 @@ from fastmcp.exceptions import ToolError
 from ai_eyes_mcp import EXPECTED_TOOL_NAMES
 from ai_eyes_mcp.engine import PINNED_MODEL_REVISION
 from ai_eyes_mcp.server import (
+    eyes_selftest,
+    eyes_status,
     image_classify,
     image_compare,
     image_contains,
     image_rank,
     image_score_batch,
     image_verify,
-    eyes_selftest,
-    eyes_status,
-    _tool_error,
 )
 
 _PIN = PINNED_MODEL_REVISION
