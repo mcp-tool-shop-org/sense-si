@@ -8,16 +8,17 @@ on unmodified engine.py.
 from __future__ import annotations
 
 import os
+import subprocess
+import sys
 import threading
 import time
-from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 
 import pytest
 import torch
 
 from ai_eyes_mcp.engine import SigLIPEngine
-
 
 # ---------------------------------------------------------------------------
 # Class 1 — displayed numbers must imply the verdict
@@ -343,10 +344,6 @@ def test_status_includes_revision_when_unloaded():
 # ---------------------------------------------------------------------------
 # W1-COORD-006 / W1-COORD-005 / W1-ENGINE-005 — standalone contract
 # ---------------------------------------------------------------------------
-
-import os
-import subprocess
-import sys
 
 
 def _engine_subprocess(code: str, env_extra: dict, timeout: int = 60) -> subprocess.CompletedProcess:

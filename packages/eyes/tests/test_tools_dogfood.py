@@ -8,22 +8,21 @@ shapes, field names, and that the tools correctly wrap the engine.
 import asyncio
 
 import pytest
-
 from fastmcp.exceptions import ToolError
-
-pytestmark = pytest.mark.dogfood
 
 from ai_eyes_mcp import EXPECTED_TOOL_NAMES
 from ai_eyes_mcp.server import (
-    mcp,
-    image_contains,
-    image_classify,
-    image_compare,
-    image_score_batch,
-    image_verify,
     eyes_selftest,
     eyes_status,
+    image_classify,
+    image_compare,
+    image_contains,
+    image_score_batch,
+    image_verify,
+    mcp,
 )
+
+pytestmark = pytest.mark.dogfood
 
 
 # ===========================================================================

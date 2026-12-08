@@ -2,12 +2,45 @@
 name = "sense-si"
 version = "0.0.0"
 description = "Python instruments for seeing and hearing. A pinned local engine answers questions over their records."
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 readme = "README.md"
+dependencies = [
+    "sense-si-decisions",
+    "ai-ears",
+    "ai-eyes",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+    "pytest-cov>=5.0",
+    "ruff>=0.11",
+]
+
+[tool.uv]
+package = false
+environments = ["python_full_version >= '3.11'"]
+
+[tool.uv.workspace]
+members = ["packages/decisions", "packages/ears", "packages/eyes"]
+
+[tool.uv.sources]
+sense-si-decisions = { workspace = true }
+ai-ears = { workspace = true }
+ai-eyes = { workspace = true }
+torch = [
+    { index = "pytorch-cpu", marker = "sys_platform == 'linux' or sys_platform == 'win32'" },
+]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
 
 [tool.pytest.ini_options]
-testpaths = ["packages/decisions/tests", "packages/ears/tests", "packages/eyes/tests"]
+testpaths = ["tests", "packages/decisions/tests", "packages/ears/tests", "packages/eyes/tests"]
 pythonpath = [
+    ".",
     "packages/decisions/src",
     "packages/ears/src",
     "packages/eyes/src",
@@ -26,3 +59,14 @@ source = ["ai_ears", "decisions", "ai_eyes_mcp"]
 [tool.coverage.report]
 precision = 2
 show_missing = true
+
+[tool.ruff]
+target-version = "py311"
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B"]
+ignore = ["E501", "B905"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["ai_ears", "ai_eyes_mcp", "decisions", "fuzz"]

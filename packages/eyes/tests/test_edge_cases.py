@@ -5,23 +5,19 @@ Tests that the engine and tools fail gracefully with correct error types.
 """
 
 import logging
-import os
 import subprocess
 import sys
 from pathlib import Path
 
 import pytest
-
 from fastmcp.exceptions import ToolError
 
-from ai_eyes_mcp.engine import SigLIPEngine
 from ai_eyes_mcp.server import (
-    image_contains,
     image_classify,
     image_compare,
+    image_contains,
     image_score_batch,
 )
-
 
 FAKE_PATH = "F:/nonexistent/totally_fake_image.png"  # intentionally nonexistent on any rig
 # Portable: the repo's own pyproject.toml — a real file that is NOT an image.

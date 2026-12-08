@@ -4,8 +4,8 @@ from pathlib import Path
 import pytest
 
 from ai_ears.record import (
-    EarsError,
     EVIDENCE_INSTRUMENT,
+    EarsError,
     HearingRecord,
     evidence_revision,
     from_jam_take,

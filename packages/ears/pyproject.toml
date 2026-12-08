@@ -16,4 +16,4 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.uv.sources]
-sense-si-decisions = { path = "../decisions", editable = true }
+sense-si-decisions = { workspace = true }

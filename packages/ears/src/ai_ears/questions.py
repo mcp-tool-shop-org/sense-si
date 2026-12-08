@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import math
 import re
 from dataclasses import dataclass
 
+from ai_ears.record import EarsError, HearingRecord, reject_gate_keys
 from decisions import (
     KEV_MODEL,
     KEV_REVISION,
@@ -18,8 +20,6 @@ from decisions import (
     NoulAnswer,
     NoulQuestion,
 )
-
-from ai_ears.record import EarsError, HearingRecord, reject_gate_keys
 
 # Kept after docs/calibration.md. 124 sung phrases, 73 clean and 51 not clean.
 # Geifman and El-Yaniv 2017, target risk 0.10, δ = 0.001. No interior band in
@@ -58,31 +58,55 @@ class QuestionResult:
         return body
 
 
+def _finite_number(value: object, what: str) -> float:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise EarsError(f"question result {what} is not a finite number")
+    number = float(value)
+    if not math.isfinite(number):
+        raise EarsError(f"question result {what} is not a finite number")
+    return number
+
+
 def load_question_result(payload: dict) -> QuestionResult:
+    if not isinstance(payload, dict):
+        raise EarsError("question result must be an object")
     reject_gate_keys(payload, "question result")
-    allowed = {
-        "question",
-        "model",
-        "dated",
-        "probabilities",
-        "uncertain",
-        "band",
-        "confidence",
-        "cost",
-    }
+    required = {"question", "model", "dated", "probabilities", "uncertain", "band"}
+    allowed = required | {"confidence", "cost"}
     extra = set(payload) - allowed
     if extra:
         raise EarsError(f"question result has unexpected fields: {', '.join(sorted(extra))}")
+    missing = required - set(payload)
+    if missing:
+        raise EarsError(f"question result is missing fields: {', '.join(sorted(missing))}")
+    for field in ("question", "model", "dated"):
+        if not isinstance(payload[field], str):
+            raise EarsError(f"question result {field} must be a string")
+    if not isinstance(payload["uncertain"], bool):
+        raise EarsError("question result uncertain must be a boolean")
+    raw_probs = payload["probabilities"]
+    if not isinstance(raw_probs, dict):
+        raise EarsError("question result probabilities must be an object")
+    probs = {
+        str(key): _finite_number(value, f"probability for {key}")
+        for key, value in raw_probs.items()
+    }
     band = payload["band"]
+    if not isinstance(band, (list, tuple)) or len(band) != 2:
+        raise EarsError("question result band must be a pair of numbers")
     return QuestionResult(
         question=payload["question"],
         model=payload["model"],
         dated=payload["dated"],
-        probabilities={key: float(value) for key, value in payload["probabilities"].items()},
-        uncertain=bool(payload["uncertain"]),
-        band=(float(band[0]), float(band[1])),
-        confidence=None if payload.get("confidence") is None else float(payload["confidence"]),
-        cost=None if payload.get("cost") is None else float(payload["cost"]),
+        probabilities=probs,
+        uncertain=payload["uncertain"],
+        band=(_finite_number(band[0], "band[0]"), _finite_number(band[1], "band[1]")),
+        confidence=(
+            None
+            if payload.get("confidence") is None
+            else _finite_number(payload["confidence"], "confidence")
+        ),
+        cost=None if payload.get("cost") is None else _finite_number(payload["cost"], "cost"),
     )
 
 

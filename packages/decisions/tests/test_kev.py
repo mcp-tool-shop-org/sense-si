@@ -35,7 +35,9 @@ def test_the_pin_is_a_revision_hash_and_not_jevs_band():
     assert KEV_UNANSWERED_BAND == (0.0, 1.0)
     assert KEV_JUDGMENT == "insufficient-evidence"
     assert DEFAULT_MEMORY_FRACTION == 0.82
-    source = open(os.path.join(os.path.dirname(__file__), "..", "src", "decisions", "kev.py"), encoding="utf-8").read()
+    kev_path = os.path.join(os.path.dirname(__file__), "..", "src", "decisions", "kev.py")
+    with open(kev_path, encoding="utf-8") as handle:
+        source = handle.read()
     assert "0.35" not in source
     assert "0.65" not in source
     assert "jev-1.13" not in source

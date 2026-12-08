@@ -265,7 +265,7 @@ class SigLIPEngine:
         self._load_lock = threading.Lock()
         # Path+mtime+size -> embedding. Guarded by its own lock: a cache hit
         # must not queue behind an in-flight forward pass.
-        self._embed_cache: "OrderedDict[tuple, np.ndarray]" = OrderedDict()
+        self._embed_cache: OrderedDict[tuple, np.ndarray] = OrderedDict()
         self._embed_cache_lock = threading.Lock()
         # Optional eager load: surface a broken model/cache at construction
         # (server start) instead of on the first tool call.
@@ -372,10 +372,10 @@ class SigLIPEngine:
             raise FileNotFoundError(f"Image not found: {image_path}")
         try:
             return Image.open(path).convert("RGB")
-        except Image.DecompressionBombError:
+        except Image.DecompressionBombError as exc:
             raise ValueError(
                 f"Image too large (possible decompression bomb): {image_path}"
-            )
+            ) from exc
         except (Image.UnidentifiedImageError, OSError) as exc:
             raise ValueError(
                 f"Cannot open image (corrupt or unsupported format): {image_path}"

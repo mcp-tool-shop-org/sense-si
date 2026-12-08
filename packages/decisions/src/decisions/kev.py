@@ -16,7 +16,7 @@ import runpy
 import sys
 import urllib.error
 import urllib.request
-from typing import Callable, Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 
 from decisions.client import (
     DecisionRequest,
@@ -182,7 +182,7 @@ def _wire_model(request: DecisionRequest) -> None:
     """The local engine sends the Kev pin. A third model string is refused."""
     from decisions.client import PINNED_MODEL
 
-    if request.model not in {PINNED_MODEL, KEV_MODEL}:
+    if not isinstance(request.model, str) or request.model not in {PINNED_MODEL, KEV_MODEL}:
         raise DecisionsError(
             f"refused model {request.model!r}",
             f"the local engine is {KEV_MODEL}",
@@ -308,13 +308,25 @@ def _fit_temperature(probs: Sequence[float], labels: Sequence[int]) -> float:
     return best_t
 
 
+def _lomo_row(row: object) -> tuple[str, float, int]:
+    if not isinstance(row, Mapping) or "mix" not in row or "p" not in row or "y" not in row:
+        raise DecisionsError("leave-one-mix-out row is missing mix, p, or y", "pass scored phrase rows")
+    prob = row["p"]
+    label = row["y"]
+    if isinstance(prob, bool) or not isinstance(prob, (int, float)) or not math.isfinite(float(prob)):
+        raise DecisionsError("leave-one-mix-out probability is not a finite number", "pass finite probabilities")
+    if isinstance(label, bool) or not isinstance(label, int):
+        raise DecisionsError("leave-one-mix-out label is not an integer", "pass integer 0/1 labels")
+    return str(row["mix"]), float(prob), label
+
+
 def fit_lomo(rows: Sequence[Mapping[str, object]]) -> dict:
     """Leave-one-mix-out temperature on Kev probabilities. Does not adopt a band."""
-    if len(rows) < 2:
+    if not isinstance(rows, Sequence) or isinstance(rows, (str, bytes)) or len(rows) < 2:
         raise DecisionsError("leave-one-mix-out needs more than one row", "pass the scored phrases")
+    parsed_rows = [_lomo_row(row) for row in rows]
     mixes: list[str] = []
-    for row in rows:
-        mix = str(row["mix"])
+    for mix, _prob, _label in parsed_rows:
         if mix not in mixes:
             mixes.append(mix)
     if len(mixes) < 2:
@@ -322,20 +334,20 @@ def fit_lomo(rows: Sequence[Mapping[str, object]]) -> dict:
     temperatures: dict[str, float] = {}
     fold_brier: list[float] = []
     fold_base: list[float] = []
-    calibrated: list[float | None] = [None] * len(rows)
-    base_rate: list[float | None] = [None] * len(rows)
+    calibrated: list[float | None] = [None] * len(parsed_rows)
+    base_rate: list[float | None] = [None] * len(parsed_rows)
     for held in mixes:
-        train = [row for row in rows if str(row["mix"]) != held]
-        test_at = [index for index, row in enumerate(rows) if str(row["mix"]) == held]
-        labels = [int(row["y"]) for row in train]
-        temperature = _fit_temperature([float(row["p"]) for row in train], labels)
+        train = [item for item in parsed_rows if item[0] != held]
+        test_at = [index for index, item in enumerate(parsed_rows) if item[0] == held]
+        labels = [item[2] for item in train]
+        temperature = _fit_temperature([item[1] for item in train], labels)
         temperatures[held] = temperature
         rate = sum(labels) / len(labels)
         model_loss = []
         base_loss = []
         for index in test_at:
-            probability = _scale(float(rows[index]["p"]), temperature)
-            label = int(rows[index]["y"])
+            probability = _scale(parsed_rows[index][1], temperature)
+            label = parsed_rows[index][2]
             calibrated[index] = probability
             base_rate[index] = rate
             model_loss.append((probability - label) ** 2)
@@ -344,7 +356,7 @@ def fit_lomo(rows: Sequence[Mapping[str, object]]) -> dict:
         fold_base.append(sum(base_loss) / len(base_loss))
     scored = [float(value) for value in calibrated]
     bases = [float(value) for value in base_rate]
-    labels = [int(row["y"]) for row in rows]
+    labels = [item[2] for item in parsed_rows]
     return {
         "temperatures": temperatures,
         "fold_brier": fold_brier,
