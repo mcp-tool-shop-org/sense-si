@@ -141,6 +141,16 @@ def test_load_rejects_pass_and_fail_and_a_winner():
         client=_stub(NoulAnswer(noul=0.2)),
     ).to_dict()
     assert load_question_result(good).probabilities["yes"] == 0.2
+    for invalid in (
+        {"model": "other"}, {"dated": KEV_REVISION}, {"probabilities": {"yes": 1.1}},
+        {"probabilities": {}}, {"band": [0.9, 0.3]}, {"band": [-1, 1]}, {"confidence": -0.1},
+    ):
+        with pytest.raises(EarsError):
+            load_question_result(good | invalid)
+    for positive, negative in (("pass", "no"), ("yes", "failed")):
+        with pytest.raises(EarsError, match="pass or fail"):
+            phrase_clean(_take("a", cents=0, ms=0), instructions=CLEAN,
+                         true=positive, false=negative, client=lambda _: pytest.fail())
     with pytest.raises(EarsError, match="pass"):
         load_question_result({**good, "pass": True})
     with pytest.raises(EarsError, match="fail"):

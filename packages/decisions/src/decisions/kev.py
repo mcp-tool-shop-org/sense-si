@@ -101,24 +101,23 @@ def apply_memory_cap(
     return number
 
 
+def _options(argv: Sequence[str], name: str) -> list[str]:
+    values = []
+    for i, arg in enumerate(argv):
+        if arg == name:
+            values.append(argv[i + 1] if i + 1 < len(argv) else "")
+        elif arg.startswith(name + "="):
+            values.append(arg.split("=", 1)[1])
+    return values
+
+
 def _argv_pins_run(argv: Sequence[str]) -> bool:
-    args = list(argv)
-    if "--run" not in args:
-        return False
-    index = args.index("--run")
-    return index + 1 < len(args) and args[index + 1] == KEV_MODEL
+    return _options(argv, "--run") == [KEV_MODEL]
 
 
 def _argv_is_local(argv: Sequence[str]) -> bool:
-    args = list(argv)
-    for index, arg in enumerate(args):
-        if arg == "--host":
-            if index + 1 >= len(args):
-                return False
-            return args[index + 1] in _LOCAL_HOSTS
-        if arg.startswith("--host="):
-            return arg.split("=", 1)[1] in _LOCAL_HOSTS
-    return True
+    hosts = _options(argv, "--host")
+    return not hosts or (len(hosts) == 1 and hosts[0] in _LOCAL_HOSTS)
 
 
 def _run_kev_serve(argv: Sequence[str]) -> None:
@@ -315,8 +314,10 @@ def _lomo_row(row: object) -> tuple[str, float, int]:
     label = row["y"]
     if isinstance(prob, bool) or not isinstance(prob, (int, float)) or not math.isfinite(float(prob)):
         raise DecisionsError("leave-one-mix-out probability is not a finite number", "pass finite probabilities")
-    if isinstance(label, bool) or not isinstance(label, int):
-        raise DecisionsError("leave-one-mix-out label is not an integer", "pass integer 0/1 labels")
+    if not 0 <= prob <= 1:
+        raise DecisionsError("probability is outside 0..1", "pass probabilities in [0, 1]")
+    if isinstance(label, bool) or not isinstance(label, int) or label not in (0, 1):
+        raise DecisionsError("leave-one-mix-out label is not an integer 0 or 1", "pass integer 0/1 labels")
     return str(row["mix"]), float(prob), label
 
 

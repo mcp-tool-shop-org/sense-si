@@ -67,6 +67,22 @@ def _finite_number(value: object, what: str) -> float:
     return number
 
 
+def _unit(value: object, what: str) -> float:
+    number = _finite_number(value, what)
+    if not 0 <= number <= 1:
+        raise EarsError(f"question result {what} is outside 0..1")
+    return number
+
+
+def _band(band: object) -> tuple[float, float]:
+    if not isinstance(band, (list, tuple)) or len(band) != 2:
+        raise EarsError("question result band must be a pair of numbers")
+    low, high = _unit(band[0], "band[0]"), _unit(band[1], "band[1]")
+    if low > high:
+        raise EarsError("question result band is reversed")
+    return low, high
+
+
 def load_question_result(payload: dict) -> QuestionResult:
     if not isinstance(payload, dict):
         raise EarsError("question result must be an object")
@@ -82,29 +98,30 @@ def load_question_result(payload: dict) -> QuestionResult:
     for field in ("question", "model", "dated"):
         if not isinstance(payload[field], str):
             raise EarsError(f"question result {field} must be a string")
+    if (payload["model"], payload["dated"]) not in {(PINNED_MODEL, PINNED_DATE), (KEV_MODEL, KEV_REVISION)}:
+        raise EarsError("question result is not a pinned engine")
     if not isinstance(payload["uncertain"], bool):
         raise EarsError("question result uncertain must be a boolean")
     raw_probs = payload["probabilities"]
     if not isinstance(raw_probs, dict):
         raise EarsError("question result probabilities must be an object")
     probs = {
-        str(key): _finite_number(value, f"probability for {key}")
+        str(key): _unit(value, f"probability for {key}")
         for key, value in raw_probs.items()
     }
-    band = payload["band"]
-    if not isinstance(band, (list, tuple)) or len(band) != 2:
-        raise EarsError("question result band must be a pair of numbers")
+    if not probs:
+        raise EarsError("question result needs probabilities")
     return QuestionResult(
         question=payload["question"],
         model=payload["model"],
         dated=payload["dated"],
         probabilities=probs,
         uncertain=payload["uncertain"],
-        band=(_finite_number(band[0], "band[0]"), _finite_number(band[1], "band[1]")),
+        band=_band(payload["band"]),
         confidence=(
             None
             if payload.get("confidence") is None
-            else _finite_number(payload["confidence"], "confidence")
+            else _unit(payload["confidence"], "confidence")
         ),
         cost=None if payload.get("cost") is None else _finite_number(payload["cost"], "cost"),
     )
@@ -138,7 +155,7 @@ def _answered_band(
         if band is not None:
             raise EarsError("a Kev threshold is fitted on Kev's own folds")
         return KEV_UNANSWERED_BAND, True
-    return (DEFAULT_BAND if band is None else band), False
+    return (DEFAULT_BAND if band is None else _band(band)), False
 
 
 def _probabilities(raw: dict, expected: set[str]) -> dict[str, float]:
@@ -218,6 +235,8 @@ def phrase_clean(
     _check_instructions(instructions)
     if not true.strip() or not false.strip():
         raise EarsError("phrase_clean needs true and false criteria")
+    _check_instructions(true)
+    _check_instructions(false)
     if true.strip() == false.strip():
         raise EarsError("true and false criteria must differ")
     request = DecisionRequest(
@@ -232,7 +251,7 @@ def phrase_clean(
     answer = result.answers["phrase_clean"]
     if not isinstance(answer, NoulAnswer):
         raise EarsError("phrase_clean answer is not a probability")
-    probability = answer.noul
+    probability = _unit(answer.noul, "yes")
     uncertain = True if unanswered else _in_band(probability, used)
     return QuestionResult(
         question="phrase_clean",
