@@ -309,7 +309,7 @@ def create_decisions_client(
                     status,
                 )
                 continue
-            returned = parsed.get("model", PINNED_MODEL)
+            returned = parsed.get("model")
             if not isinstance(returned, str) or returned not in ACCEPTED_ANSWER_MODELS:
                 raise DecisionsError(
                     f"refused model {returned!r} on the answer; not replayable",

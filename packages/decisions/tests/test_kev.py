@@ -355,3 +355,12 @@ def test_live_checkpoint_answers_one_question():
     )
     assert result.dated == KEV_REVISION
     assert 0.0 <= result.answers["moves"].noul <= 1.0
+
+
+def test_ambiguous_serve_options_and_invalid_training_data():
+    for more in (["--host=localhost", "--host", "::1"], ["--run=" + KEV_MODEL]):
+        with pytest.raises(DecisionsError):
+            serve_capped(argv=["--run", KEV_MODEL, *more], cuda_available=False, runner=lambda _: pytest.fail())
+    for y, p in ((-1, 0.2), (2, 0.7), (1, 1.1)):
+        with pytest.raises(DecisionsError, match="label|probability"):
+            fit_lomo([{"mix": "a", "y": y, "p": p}, {"mix": "b", "y": 0, "p": 0.1}])

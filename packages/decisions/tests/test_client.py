@@ -95,6 +95,14 @@ def test_refuses_anything_but_the_pin_before_the_request(model):
     assert calls["n"] == 0
 
 
+def test_refuses_a_missing_echo():
+    def fetch(url, init):
+        return _response(200, json.dumps({"answers": {"moves": {"noul": 0.1}}}))
+
+    with pytest.raises(DecisionsError, match="not replayable"):
+        _client(fetch)(DecisionRequest(state="s", questions=NOUL))
+
+
 def test_refuses_a_router_that_comes_back_on_the_answer():
     def fetch(url, init):
         raw = json.dumps({"model": "jev-router", "answers": {"moves": {"noul": 0.99}}})
@@ -140,7 +148,7 @@ def test_retries_429_and_5xx_but_not_other_4xx():
         calls["n"] += 1
         if calls["n"] < 3:
             return _response(503, "nope")
-        raw = json.dumps({"answers": {"moves": {"noul": 0.1}}})
+        raw = json.dumps({"model": PINNED_MODEL, "answers": {"moves": {"noul": 0.1}}})
         return _response(200, raw)
 
     result = _client(flaky)(DecisionRequest(state="s", questions=NOUL))
@@ -173,7 +181,7 @@ def test_refuses_a_request_with_no_questions_before_calling():
 
 def test_rejects_a_malformed_answer_instead_of_guessing():
     def fetch(url, init):
-        raw = json.dumps({"answers": {"moves": {"type": "noul", "noul": 1.7}}})
+        raw = json.dumps({"model": PINNED_MODEL, "answers": {"moves": {"type": "noul", "noul": 1.7}}})
         return _response(200, raw)
 
     with pytest.raises(DecisionsError, match="noul"):
@@ -304,7 +312,7 @@ def test_a_dead_transport_or_a_bad_body_is_not_turned_into_an_answer():
         _client(array, retries=0)(DecisionRequest(state="s", questions=NOUL))
 
     def answers(url, init):
-        return _response(200, json.dumps({"answers": ["nope"]}))
+        return _response(200, json.dumps({"model": PINNED_MODEL, "answers": ["nope"]}))
 
     with pytest.raises(DecisionsError, match="missing"):
         _client(answers, retries=0)(DecisionRequest(state="s", questions=NOUL))
@@ -312,7 +320,9 @@ def test_a_dead_transport_or_a_bad_body_is_not_turned_into_an_answer():
 
 def test_usage_that_is_not_a_number_is_left_blank():
     def fetch(url, init):
-        raw = json.dumps({"answers": {"moves": {"noul": 0.2}}, "usage": {"cost": True, "input_tokens": True}})
+        raw = json.dumps({
+            "model": PINNED_MODEL, "answers": {"moves": {"noul": 0.2}}, "usage": {"cost": True, "input_tokens": True}
+        })
         return _response(200, raw)
 
     result = _client(fetch)(DecisionRequest(state="s", questions=NOUL))
@@ -326,7 +336,7 @@ def test_the_default_transport_reads_a_response(monkeypatch):
         status = 200
 
         def read(self):
-            return json.dumps({"answers": {"moves": {"noul": 0.3}}}).encode()
+            return json.dumps({"model": PINNED_MODEL, "answers": {"moves": {"noul": 0.3}}}).encode()
 
         def __enter__(self):
             return self
@@ -404,7 +414,7 @@ def test_omitted_sleep_pauses_between_retries(monkeypatch):
         calls["n"] += 1
         if calls["n"] == 1:
             return _response(503, "nope")
-        raw = json.dumps({"answers": {"moves": {"noul": 0.4}}})
+        raw = json.dumps({"model": PINNED_MODEL, "answers": {"moves": {"noul": 0.4}}})
         return _response(200, raw)
 
     client = create_decisions_client(api_key="sk-or-TEST", fetch_impl=fetch, retries=1)
