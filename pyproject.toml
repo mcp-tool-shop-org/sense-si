@@ -19,7 +19,6 @@ dev = [
 
 [tool.uv]
 package = false
-environments = ["python_full_version >= '3.11'"]
 
 [tool.uv.workspace]
 members = ["packages/decisions", "packages/ears", "packages/eyes"]

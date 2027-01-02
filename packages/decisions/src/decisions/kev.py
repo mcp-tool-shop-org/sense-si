@@ -22,6 +22,7 @@ from decisions.client import (
     DecisionRequest,
     DecisionResult,
     DecisionsError,
+    _KeepAlivePoster,
     validate_answer,
 )
 
@@ -188,6 +189,9 @@ def _wire_model(request: DecisionRequest) -> None:
         )
 
 
+_STDLIB_URLOPEN = urllib.request.urlopen
+
+
 def _default_fetch(url: str, init: dict) -> tuple[int, str]:
     request = urllib.request.Request(
         url,
@@ -207,6 +211,9 @@ def _default_fetch(url: str, init: dict) -> tuple[int, str]:
         ) from err
 
 
+_ORIG_DEFAULT_FETCH = _default_fetch
+
+
 def create_kev_client(
     *,
     base_url: str = DEFAULT_BASE,
@@ -214,7 +221,27 @@ def create_kev_client(
     attempt_timeout_s: float = 120.0,
 ) -> Callable[[DecisionRequest], DecisionResult]:
     """Talk to /v1/systemone. No key. The tests pass a stub fetch."""
-    fetch = fetch_impl or _default_fetch
+    poster: _KeepAlivePoster | None = None
+    if fetch_impl is None:
+        poster = _KeepAlivePoster()
+
+        def fetch(url: str, init: dict) -> tuple[int, str]:
+            if _default_fetch is not _ORIG_DEFAULT_FETCH or urllib.request.urlopen is not _STDLIB_URLOPEN:
+                return _default_fetch(url, init)
+            try:
+                return poster.post(
+                    url,
+                    init["headers"],
+                    init["body"].encode("utf-8"),
+                    init["timeout"],
+                )
+            except OSError as err:
+                raise DecisionsError(
+                    "cannot reach Kev",
+                    "the capped server was not running",
+                ) from err
+    else:
+        fetch = fetch_impl
     url = _endpoint(base_url)
 
     def client(request: DecisionRequest) -> DecisionResult:
@@ -273,6 +300,8 @@ def create_kev_client(
             input_tokens=input_tokens if isinstance(input_tokens, int) and not isinstance(input_tokens, bool) else None,
         )
 
+    if poster is not None:
+        client.close = poster.close  # type: ignore[attr-defined]
     return client
 
 

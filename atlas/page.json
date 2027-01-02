@@ -97,40 +97,57 @@
   ],
   "changes": {
     "fileCounts": {
-      "added": 1,
+      "added": 0,
       "assigned": 0,
-      "changed": 17,
+      "changed": 13,
       "moved": 0,
-      "parts": 4,
+      "parts": 5,
       "removed": 0,
       "unassigned": 0
     },
     "items": [
       {
         "kind": "door",
-        "sentence": "ai-eyes now also runs packages/eyes/src/ai_eyes_mcp/__main__.py.",
+        "sentence": "CI now also runs packages/eyes/site/astro.config.mjs and packages/eyes/site/src/.",
         "subjects": [
-          "packages/eyes/pyproject.toml",
-          "packages/eyes/src/ai_eyes_mcp/__main__.py"
+          ".github/workflows/ci.yml",
+          "packages/eyes/site/astro.config.mjs",
+          "packages/eyes/site/src/"
         ]
       },
       {
-        "kind": "door",
-        "sentence": "ai-eyes no longer runs packages/eyes/src/ai_eyes_mcp/server.py.",
+        "kind": "landing",
+        "sentence": ".github/workflows/ci.yml is now also read by packages/eyes/tests/test_ci_gates.py.",
         "subjects": [
-          "packages/eyes/pyproject.toml",
-          "packages/eyes/src/ai_eyes_mcp/server.py"
+          ".github/workflows/ci.yml",
+          "packages/eyes/tests/test_ci_gates.py"
+        ]
+      },
+      {
+        "kind": "landing",
+        "sentence": "packages/eyes/site/ is now read by packages/eyes/tests/test_ci_gates.py.",
+        "subjects": [
+          "packages/eyes/site/",
+          "packages/eyes/tests/test_ci_gates.py"
+        ]
+      },
+      {
+        "kind": "landing",
+        "sentence": "pyproject.toml is now also read by packages/eyes/tests/test_ci_gates.py.",
+        "subjects": [
+          "pyproject.toml",
+          "packages/eyes/tests/test_ci_gates.py"
         ]
       },
       {
         "kind": "counts",
-        "sentence": "1 file added and 17 changed content, across 4 parts.",
+        "sentence": "13 files changed content, across 5 parts.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "9980ba08621de4b4f51bec9d8a1e2cedd9516d1d",
-      "generatedAt": "2026-12-08T11:36:22.256Z"
+      "commit": "8366fe0cb525a091c4fbe325d5d479f8ecc1874e",
+      "generatedAt": "2027-01-02T03:28:01.264Z"
     },
     "unchanged": false
   },
@@ -172,7 +189,7 @@
     "Window: 180 days; a pair counts from 3 shared commits, since 2 source files reach 10 revisions; the floor rises to 10 when 25 do."
   ],
   "changesTogetherWithTests": 2,
-  "commit": "8366fe0cb525a091c4fbe325d5d479f8ecc1874e",
+  "commit": "767f57ad4475295ea1bf2e66bbaac2e5a3658a13",
   "defaultBranch": "main",
   "derived": "9 parts, mostly Python (33 files), CSS (2), TypeScript (2), Astro (1), JavaScript (1) and shell (1). Work enters through 3 doors; the busiest is CI, which reaches 6 parts. People run ai-eyes.",
   "doors": [
@@ -205,7 +222,7 @@
         {
           "boundary": "eyes",
           "depth": 0,
-          "files": 14
+          "files": 19
         },
         {
           "boundary": "fuzz",
@@ -227,11 +244,13 @@
         "tools/coverage_bar.py",
         "packages/decisions/tests/",
         "packages/ears/tests/",
+        "packages/eyes/site/astro.config.mjs",
+        "packages/eyes/site/src/",
         "packages/eyes/tests/",
         "tests/"
       ],
-      "runsCount": 5,
-      "runsMore": 11,
+      "runsCount": 7,
+      "runsMore": 14,
       "sends": [
         "uploads coverage to Codecov"
       ],
@@ -359,7 +378,7 @@
       ]
     }
   ],
-  "generatedAt": "2027-01-02T03:28:01.264Z",
+  "generatedAt": "2027-01-02T08:57:32.056Z",
   "limits": [
     "6 reads use paths built at run time and are not named here.",
     "3 writes and 11 reads go to a path their caller passes, not to this repository.",

@@ -88,6 +88,40 @@ def _error(message: str, code: str = "invalid_input") -> ToolError:
     return ToolError(json.dumps({"code": code, "message": message}, ensure_ascii=False))
 
 
+def _allowed_roots() -> tuple[Path, ...] | None:
+    """Return allowed filesystem roots for image paths.
+
+    Reads ``AI_EYES_ALLOWED_ROOTS`` (separated by ``os.pathsep``).
+    - Unset / empty: defaults to the current working directory.
+    - ``*``: explicit opt-in to unrestricted local path access.
+    """
+    raw = os.environ.get("AI_EYES_ALLOWED_ROOTS", "").strip()
+    if raw == "*":
+        return None
+    if not raw:
+        return (Path.cwd().resolve(),)
+    roots = tuple(Path(p).expanduser().resolve() for p in raw.split(os.pathsep) if p.strip())
+    return roots or (Path.cwd().resolve(),)
+
+
+def _resolve_allowed_path(raw: str) -> str:
+    """Resolve ``raw`` and verify it stays inside ``_allowed_roots()``.
+
+    Rejects out-of-root paths with a uniform error before touching existence
+    or file-type checks, closing the external filesystem probing oracle.
+    """
+    if not isinstance(raw, str) or not raw.strip() or "\x00" in raw:
+        raise _error("Image path must be a non-empty path string.", "invalid_input")
+    resolved = Path(raw).expanduser().resolve()
+    roots = _allowed_roots()
+    if roots is not None and not any(resolved.is_relative_to(root) for root in roots):
+        raise _error(
+            "Image path is outside allowed roots. Set AI_EYES_ALLOWED_ROOTS to permit additional directories.",
+            "path_not_allowed",
+        )
+    return str(resolved)
+
+
 def _parse_baseline_pairs(baselines) -> list[tuple[str, str]] | None:
     """Caller-supplied 'these are not a match' pairs. None/empty → no floor."""
     if not baselines:
@@ -116,7 +150,7 @@ def _parse_baseline_pairs(baselines) -> list[tuple[str, str]] | None:
                 f"{type(item).__name__} — pass a two-element list of "
                 "non-empty path strings, e.g. [[\"/a.png\", \"/b.png\"]]"
             )
-        pairs.append((str(Path(item[0]).resolve()), str(Path(item[1]).resolve())))
+        pairs.append((_resolve_allowed_path(item[0]), _resolve_allowed_path(item[1])))
     return pairs
 
 
@@ -143,11 +177,24 @@ def _tool_error(exc: Exception) -> ToolError:
     leak paths / stack detail) and the real error is logged at DEBUG.
     """
     if isinstance(exc, FileNotFoundError):
-        return _error(f"{exc} — check the path exists and points to a readable image file.", "not_found")
+        # Uniform message for missing files and non-files (directories/sockets)
+        # without echoing resolved host paths.
+        return _error(
+            "Image not found — check the path exists and points to a readable image file.",
+            "not_found",
+        )
     if isinstance(exc, ValueError):
-        # Engine ValueErrors are already actionable (empty / too-long query,
-        # corrupt or unsupported image).
-        return _error(f"Invalid input: {exc}")
+        # Strip trailing filesystem paths from image-load errors while keeping
+        # actionable query/format messages intact.
+        msg = str(exc)
+        for prefix in (
+            "Image too large (possible decompression bomb)",
+            "Cannot open image (corrupt or unsupported format)",
+        ):
+            if msg.startswith(prefix):
+                msg = prefix
+                break
+        return _error(f"Invalid input: {msg}")
     if "out of memory" in str(exc).lower() or exc.__class__.__name__ == "OutOfMemoryError":
         return _error(
             "GPU out of memory. Try AI_EYES_DTYPE=float16 (halves VRAM), a smaller "
@@ -242,7 +289,7 @@ def image_contains(
     t0 = time.perf_counter()
     if not (0.0 <= threshold <= 1.0):  # NaN-safe: a NaN threshold fails the chained compare
         raise _error("threshold must be between 0.0 and 1.0 (sigmoid score range)")
-    image_path = str(Path(image_path).resolve())
+    image_path = _resolve_allowed_path(image_path)
     _ensure_engine_ready()
     try:
         score = engine.score(image_path, query)
@@ -286,7 +333,7 @@ def image_classify(
         raise _error("Maximum 20 labels per call")
 
     t0 = time.perf_counter()
-    image_path = str(Path(image_path).resolve())
+    image_path = _resolve_allowed_path(image_path)
     _ensure_engine_ready()
     try:
         scores = engine.score_multi(image_path, labels)
@@ -343,8 +390,8 @@ def image_compare(
     'these are different' floor.
     """
     t0 = time.perf_counter()
-    image_a = str(Path(image_a).resolve())
-    image_b = str(Path(image_b).resolve())
+    image_a = _resolve_allowed_path(image_a)
+    image_b = _resolve_allowed_path(image_b)
     pairs = _parse_baseline_pairs(baselines)
     _ensure_engine_ready()
     try:
@@ -406,8 +453,8 @@ def image_rank(
     if k < 1:
         raise _error("k must be >= 1")
     t0 = time.perf_counter()
-    reference = str(Path(reference).resolve())
-    candidates = [str(Path(p).resolve()) for p in candidates]
+    reference = _resolve_allowed_path(reference)
+    candidates = [_resolve_allowed_path(p) for p in candidates]
     pairs = _parse_baseline_pairs(baselines)
     _ensure_engine_ready()
     try:
@@ -477,7 +524,7 @@ def image_score_batch(
         raise _error("threshold must be between 0.0 and 1.0 (sigmoid score range)")
 
     t0 = time.perf_counter()
-    image_paths = [str(Path(p).resolve()) for p in image_paths]
+    image_paths = [_resolve_allowed_path(p) for p in image_paths]
     _ensure_engine_ready()
     results = []
     errors = []
@@ -596,7 +643,7 @@ def image_verify(
     certainty.
     """
     t0 = time.perf_counter()
-    image_path = str(Path(image_path).resolve())
+    image_path = _resolve_allowed_path(image_path)
     _ensure_engine_ready()
     try:
         result = engine.verify(image_path, target, alternatives)

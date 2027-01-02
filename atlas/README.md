@@ -1,26 +1,28 @@
 # sense-si: how it works
 
-Mapped at 2027-01-02 from commit 8366fe0 by Atlas 1.28.0.
+Mapped at 2027-01-02 from commit 767f57a by Atlas 1.28.0.
 
 ## What this is
 
 9 parts, mostly Python (33 files), CSS (2), TypeScript (2), Astro (1), JavaScript (1) and shell (1). Work enters through 3 doors; the busiest is CI, which reaches 6 parts. People run ai-eyes.
 
-## What changed since 2026-12-08 (9980ba0)
+## What changed since 2027-01-02 (8366fe0)
 
-- ai-eyes now also runs packages/eyes/src/ai_eyes_mcp/__main__.py.
-- ai-eyes no longer runs packages/eyes/src/ai_eyes_mcp/server.py.
-- 1 file added and 17 changed content, across 4 parts.
+- CI now also runs packages/eyes/site/astro.config.mjs and packages/eyes/site/src/.
+- .github/workflows/ci.yml is now also read by packages/eyes/tests/test_ci_gates.py.
+- packages/eyes/site/ is now read by packages/eyes/tests/test_ci_gates.py.
+- pyproject.toml is now also read by packages/eyes/tests/test_ci_gates.py.
+- 13 files changed content, across 5 parts.
 
 ## What comes in
 
-1. **CI.** On a pull request; on a push to main touching 8 paths; or by hand. Runs tools/coverage_bar.py, packages/decisions/tests/, packages/ears/tests/ and 11 more; checks fuzz/, packages/decisions/, packages/ears/ and 7 more.
+1. **CI.** On a pull request; on a push to main touching 8 paths; or by hand. Runs tools/coverage_bar.py, packages/decisions/tests/, packages/ears/tests/ and 14 more; checks fuzz/, packages/decisions/, packages/ears/ and 7 more.
 2. **OpenSSF Scorecard.** On a `branch_protection_rule` event; on a schedule (`41 21 * * 5`), Friday at 21:41 UTC; or by hand. Runs no file this map can see.
 3. **ai-eyes** (a command people run). Runs packages/eyes/src/ai_eyes_mcp/__main__.py.
 
 ## What happens through CI
 
-1. The workflow runs packages/decisions/tests/ in decisions, packages/ears/tests/ in ears, packages/eyes/tests/ in eyes, tests/ in tests and tools/coverage_bar.py in tools; it checks packages/decisions/ in decisions, packages/ears/ in ears, packages/eyes/src/ in eyes, fuzz/ in fuzz and tools/ in tools.
+1. The workflow runs packages/decisions/tests/ in decisions, packages/ears/tests/ in ears, packages/eyes/site/astro.config.mjs, packages/eyes/site/src/ and packages/eyes/tests/ in eyes, tests/ in tests, and tools/coverage_bar.py in tools; it checks packages/decisions/ in decisions, packages/ears/ in ears, packages/eyes/src/ in eyes, fuzz/ in fuzz and tools/ in tools.
 2. It uploads coverage to Codecov.
 
 ## Who reads the results

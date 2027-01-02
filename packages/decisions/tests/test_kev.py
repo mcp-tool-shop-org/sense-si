@@ -364,3 +364,56 @@ def test_ambiguous_serve_options_and_invalid_training_data():
     for y, p in ((-1, 0.2), (2, 0.7), (1, 1.1)):
         with pytest.raises(DecisionsError, match="label|probability"):
             fit_lomo([{"mix": "a", "y": y, "p": p}, {"mix": "b", "y": 0, "p": 0.1}])
+
+
+def test_kev_client_reuses_one_keepalive_connection_and_reports_unreachable():
+    import http.server
+    import threading
+
+    accepts = {"n": 0}
+
+    class CountingServer(http.server.ThreadingHTTPServer):
+        def get_request(self):
+            accepts["n"] += 1
+            return super().get_request()
+
+    class Handler(http.server.BaseHTTPRequestHandler):
+        protocol_version = "HTTP/1.1"
+
+        def do_POST(self):
+            length = int(self.headers.get("Content-Length", "0"))
+            _ = self.rfile.read(length)
+            body = json.dumps(
+                {"model": KEV_MODEL, "answers": {"m": {"noul": 0.75}}}
+            ).encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def log_message(self, *args):
+            return
+
+    server = CountingServer(("127.0.0.1", 0), Handler)
+    port = server.server_address[1]
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    req = DecisionRequest(
+        state="x",
+        questions={"m": NoulQuestion(instructions="q", true="a", false="b")},
+    )
+    client = create_kev_client(base_url=f"http://127.0.0.1:{port}", attempt_timeout_s=5.0)
+    try:
+        for _ in range(5):
+            assert client(req).answers["m"].noul == 0.75
+        assert accepts["n"] == 1
+    finally:
+        client.close()
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=2)
+
+    # Dead port surfaces DecisionsError("cannot reach Kev").
+    with pytest.raises(DecisionsError, match="cannot reach Kev"):
+        client(req)
