@@ -25,20 +25,21 @@
         "coChangesOnly": [],
         "collapsed": false,
         "confidence": "low",
-        "importsAndCoChanges": [],
+        "importsAndCoChanges": [
+          "ears"
+        ],
         "importsOnly": [
-          "ears",
           "fuzz",
           "tests",
           "tools"
         ]
       },
-      "cohesion": null,
+      "cohesion": 0,
       "cohesionDropped": false,
       "confidence": "low",
       "highWater": null,
       "name": "decisions",
-      "qualifyingSourceCommits": 4,
+      "qualifyingSourceCommits": 6,
       "rebaseline": null
     },
     {
@@ -59,7 +60,9 @@
     },
     {
       "breakage": {
-        "coChangesOnly": [],
+        "coChangesOnly": [
+          "decisions"
+        ],
         "collapsed": false,
         "confidence": "low",
         "importsAndCoChanges": [],
@@ -69,12 +72,12 @@
           "tools"
         ]
       },
-      "cohesion": null,
+      "cohesion": 0.692308,
       "cohesionDropped": false,
       "confidence": "low",
       "highWater": null,
       "name": "ears",
-      "qualifyingSourceCommits": 10,
+      "qualifyingSourceCommits": 12,
       "rebaseline": null
     },
     {
@@ -93,7 +96,7 @@
       "confidence": "low",
       "highWater": null,
       "name": "eyes",
-      "qualifyingSourceCommits": 3,
+      "qualifyingSourceCommits": 4,
       "rebaseline": null
     },
     {
@@ -111,7 +114,7 @@
       "confidence": "low",
       "highWater": null,
       "name": "fuzz",
-      "qualifyingSourceCommits": 0,
+      "qualifyingSourceCommits": 1,
       "rebaseline": null
     },
     {
@@ -143,7 +146,7 @@
       "confidence": "low",
       "highWater": null,
       "name": "tests",
-      "qualifyingSourceCommits": 0,
+      "qualifyingSourceCommits": 1,
       "rebaseline": null
     },
     {
@@ -162,7 +165,7 @@
       "confidence": "low",
       "highWater": null,
       "name": "tools",
-      "qualifyingSourceCommits": 6,
+      "qualifyingSourceCommits": 7,
       "rebaseline": null
     }
   ],
@@ -170,8 +173,13 @@
     "definition": "commits is how many commits in the window touch the file, including merges and commits dropped from coupling. lines is added plus deleted in those commits.",
     "files": [
       {
-        "commits": 22,
-        "lines": 480,
+        "commits": 1,
+        "lines": 19,
+        "path": ".github/dependabot.yml"
+      },
+      {
+        "commits": 23,
+        "lines": 508,
         "path": ".github/workflows/ci.yml"
       },
       {
@@ -185,14 +193,19 @@
         "path": ".github/workflows/scorecard.yml"
       },
       {
-        "commits": 6,
-        "lines": 20,
+        "commits": 7,
+        "lines": 21,
         "path": ".gitignore"
       },
       {
         "commits": 5,
         "lines": 319,
         "path": "CHANGELOG.md"
+      },
+      {
+        "commits": 1,
+        "lines": 85,
+        "path": "CONTRIBUTING.md"
       },
       {
         "commits": 2,
@@ -225,8 +238,8 @@
         "path": "README.ja.md"
       },
       {
-        "commits": 20,
-        "lines": 238,
+        "commits": 22,
+        "lines": 240,
         "path": "README.md"
       },
       {
@@ -250,28 +263,28 @@
         "path": "SHIP_GATE.md"
       },
       {
-        "commits": 21,
-        "lines": 640,
+        "commits": 22,
+        "lines": 684,
         "path": "atlas/README.md"
       },
       {
-        "commits": 7,
-        "lines": 86,
+        "commits": 8,
+        "lines": 94,
         "path": "atlas/boundaries.yaml"
       },
       {
-        "commits": 21,
-        "lines": 2164,
+        "commits": 22,
+        "lines": 2403,
         "path": "atlas/page.json"
       },
       {
-        "commits": 21,
-        "lines": 49139,
+        "commits": 22,
+        "lines": 49260,
         "path": "atlas/statistics.json"
       },
       {
-        "commits": 21,
-        "lines": 9007,
+        "commits": 22,
+        "lines": 9887,
         "path": "atlas/structure.json"
       },
       {
@@ -370,6 +383,16 @@
         "path": "docs/tools.md"
       },
       {
+        "commits": 1,
+        "lines": 1,
+        "path": "fuzz/__init__.py"
+      },
+      {
+        "commits": 1,
+        "lines": 240,
+        "path": "fuzz/fuzz_sense_si.py"
+      },
+      {
         "commits": 3,
         "lines": 19,
         "path": "packages/decisions/pyproject.toml"
@@ -380,18 +403,18 @@
         "path": "packages/decisions/src/decisions/__init__.py"
       },
       {
-        "commits": 3,
-        "lines": 352,
+        "commits": 5,
+        "lines": 362,
         "path": "packages/decisions/src/decisions/client.py"
       },
       {
-        "commits": 2,
-        "lines": 710,
+        "commits": 4,
+        "lines": 783,
         "path": "packages/decisions/src/decisions/kev.py"
       },
       {
-        "commits": 7,
-        "lines": 658,
+        "commits": 8,
+        "lines": 680,
         "path": "packages/decisions/tests/test_client.py"
       },
       {
@@ -400,13 +423,13 @@
         "path": "packages/decisions/tests/test_coverage_bar.py"
       },
       {
-        "commits": 2,
-        "lines": 710,
+        "commits": 4,
+        "lines": 723,
         "path": "packages/decisions/tests/test_kev.py"
       },
       {
-        "commits": 1,
-        "lines": 19,
+        "commits": 2,
+        "lines": 21,
         "path": "packages/ears/pyproject.toml"
       },
       {
@@ -415,13 +438,13 @@
         "path": "packages/ears/src/ai_ears/__init__.py"
       },
       {
-        "commits": 5,
-        "lines": 296,
+        "commits": 7,
+        "lines": 389,
         "path": "packages/ears/src/ai_ears/questions.py"
       },
       {
-        "commits": 7,
-        "lines": 906,
+        "commits": 8,
+        "lines": 1000,
         "path": "packages/ears/src/ai_ears/record.py"
       },
       {
@@ -465,18 +488,18 @@
         "path": "packages/ears/tests/test_calibration_rule.py"
       },
       {
-        "commits": 4,
-        "lines": 826,
+        "commits": 5,
+        "lines": 827,
         "path": "packages/ears/tests/test_decision_learning.py"
       },
       {
-        "commits": 5,
-        "lines": 561,
+        "commits": 7,
+        "lines": 576,
         "path": "packages/ears/tests/test_questions.py"
       },
       {
-        "commits": 9,
-        "lines": 852,
+        "commits": 10,
+        "lines": 854,
         "path": "packages/ears/tests/test_record.py"
       },
       {
@@ -630,13 +653,13 @@
         "path": "packages/eyes/site/astro.config.mjs"
       },
       {
-        "commits": 6,
-        "lines": 14384,
+        "commits": 7,
+        "lines": 14529,
         "path": "packages/eyes/site/package-lock.json"
       },
       {
-        "commits": 4,
-        "lines": 45,
+        "commits": 5,
+        "lines": 49,
         "path": "packages/eyes/site/package.json"
       },
       {
@@ -725,8 +748,8 @@
         "path": "packages/eyes/src/ai_eyes_mcp/assets/selftest/knight.png"
       },
       {
-        "commits": 2,
-        "lines": 1702,
+        "commits": 3,
+        "lines": 1708,
         "path": "packages/eyes/src/ai_eyes_mcp/engine.py"
       },
       {
@@ -735,8 +758,8 @@
         "path": "packages/eyes/src/ai_eyes_mcp/py.typed"
       },
       {
-        "commits": 3,
-        "lines": 1210,
+        "commits": 4,
+        "lines": 1225,
         "path": "packages/eyes/src/ai_eyes_mcp/server.py"
       },
       {
@@ -805,18 +828,18 @@
         "path": "packages/eyes/tests/test_ci_gates.py"
       },
       {
-        "commits": 3,
-        "lines": 804,
+        "commits": 4,
+        "lines": 810,
         "path": "packages/eyes/tests/test_edge_cases.py"
       },
       {
-        "commits": 3,
-        "lines": 1236,
+        "commits": 4,
+        "lines": 1245,
         "path": "packages/eyes/tests/test_engine_ci.py"
       },
       {
-        "commits": 3,
-        "lines": 1696,
+        "commits": 4,
+        "lines": 1698,
         "path": "packages/eyes/tests/test_engine_dogfood.py"
       },
       {
@@ -825,8 +848,8 @@
         "path": "packages/eyes/tests/test_forward_ci.py"
       },
       {
-        "commits": 3,
-        "lines": 960,
+        "commits": 4,
+        "lines": 965,
         "path": "packages/eyes/tests/test_server_ci.py"
       },
       {
@@ -835,8 +858,8 @@
         "path": "packages/eyes/tests/test_tool_annotations_ci.py"
       },
       {
-        "commits": 2,
-        "lines": 836,
+        "commits": 3,
+        "lines": 849,
         "path": "packages/eyes/tests/test_tools_dogfood.py"
       },
       {
@@ -845,8 +868,8 @@
         "path": "packages/eyes/verify.sh"
       },
       {
-        "commits": 13,
-        "lines": 77,
+        "commits": 14,
+        "lines": 125,
         "path": "pyproject.toml"
       },
       {
@@ -1035,6 +1058,11 @@
         "path": "tests/test_engine_dogfood.py"
       },
       {
+        "commits": 1,
+        "lines": 233,
+        "path": "tests/test_fuzz_corpus.py"
+      },
+      {
         "commits": 8,
         "lines": 503,
         "path": "tests/test_server_ci.py"
@@ -1050,14 +1078,19 @@
         "path": "tools/coverage_bar.py"
       },
       {
-        "commits": 4,
-        "lines": 3872,
+        "commits": 5,
+        "lines": 3873,
         "path": "tools/decision_learning.py"
       },
       {
         "commits": 3,
         "lines": 2184,
         "path": "tools/phrase_calibration.py"
+      },
+      {
+        "commits": 1,
+        "lines": 2759,
+        "path": "uv.lock"
       },
       {
         "commits": 2,
@@ -1070,9 +1103,9 @@
     "level": "low",
     "reason": "fewer than 25 source files reach 10 revisions in the window"
   },
-  "generatedAt": "2026-12-08T11:36:22.256Z",
+  "generatedAt": "2027-01-02T03:28:01.264Z",
   "generatedFrom": {
-    "commit": "9980ba08621de4b4f51bec9d8a1e2cedd9516d1d"
+    "commit": "8366fe0cb525a091c4fbe325d5d479f8ecc1874e"
   },
   "packageImports": {
     "filesWithLeftOutImports": 0,
@@ -1086,44 +1119,65 @@
     {
       "a": "atlas/README.md",
       "b": "atlas/page.json",
-      "either": 13,
-      "shared": 13,
+      "either": 14,
+      "shared": 14,
       "strength": 1
     },
     {
       "a": "atlas/README.md",
       "b": "atlas/statistics.json",
-      "either": 13,
-      "shared": 13,
+      "either": 14,
+      "shared": 14,
       "strength": 1
     },
     {
       "a": "atlas/README.md",
       "b": "atlas/structure.json",
-      "either": 13,
-      "shared": 13,
+      "either": 14,
+      "shared": 14,
       "strength": 1
     },
     {
       "a": "atlas/page.json",
       "b": "atlas/statistics.json",
-      "either": 13,
-      "shared": 13,
+      "either": 14,
+      "shared": 14,
       "strength": 1
     },
     {
       "a": "atlas/page.json",
       "b": "atlas/structure.json",
-      "either": 13,
-      "shared": 13,
+      "either": 14,
+      "shared": 14,
       "strength": 1
     },
     {
       "a": "atlas/statistics.json",
       "b": "atlas/structure.json",
-      "either": 13,
-      "shared": 13,
+      "either": 14,
+      "shared": 14,
       "strength": 1
+    },
+    {
+      "a": "packages/decisions/tests/test_client.py",
+      "b": "packages/ears/tests/test_questions.py",
+      "either": 6,
+      "shared": 4,
+      "strength": 0.666667
+    },
+    {
+      "a": "packages/ears/src/ai_ears/questions.py",
+      "b": "packages/ears/tests/test_questions.py",
+      "either": 6,
+      "shared": 4,
+      "strength": 0.666667
+    },
+    {
+      "a": "packages/ears/src/ai_ears/record.py",
+      "b": "packages/ears/tests/test_record.py",
+      "either": 6,
+      "shared": 5,
+      "strength": 0.833333
     },
     {
       "a": "src/ai_eyes_mcp/server.py",
@@ -1134,7 +1188,7 @@
     }
   ],
   "parameters": {
-    "appliedChangesetLimit": 32,
+    "appliedChangesetLimit": 32.25,
     "changeset": 50,
     "changesetFraction": 0.25,
     "cohesionDrop": 0.2,
@@ -1143,16 +1197,16 @@
     "floor": "fallen",
     "floorHeld": false,
     "floorTrigger": "revision-depth",
-    "headDate": "2026-12-07T09:45:18-05:00",
-    "inScopeFiles": 128,
+    "headDate": "2026-12-30T15:44:40-05:00",
+    "inScopeFiles": 129,
     "pinnedStart": null,
     "priorFloor": "fallen",
-    "qualifyingCommits": 81,
+    "qualifyingCommits": 84,
     "qualifyingMinimum": 30,
     "revisions": 5,
     "shared": 10,
     "sharedFloorUsed": 3,
-    "since": "2026-06-10T14:45:18.000Z",
+    "since": "2026-07-03T20:44:40.000Z",
     "sourceExtensions": [
       ".js",
       ".mjs",

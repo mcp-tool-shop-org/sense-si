@@ -383,6 +383,7 @@ def test_module_entry_point_calls_server_main(monkeypatch):
     called = {}
     monkeypatch.setattr(server, "main", lambda: called.setdefault("ran", True))
     path = Path(server.__file__).resolve().parent / "__main__.py"
+    monkeypatch.setattr("sys.argv", ["ai-eyes"])
     runpy.run_path(str(path), run_name="__main__")
     assert called["ran"] is True
 
@@ -530,6 +531,7 @@ def test_score_batch_sorts_errors_and_names_a_best_path(monkeypatch):
 
     monkeypatch.setattr(server.engine, "_score_with_text_inputs", score_one)
     mixed = image_score_batch(["ok.png", "missing.png", "bad.png", "boom.png"], "a cat")
+    assert {item["code"] for item in mixed["error_details"]} == {"not_found", "invalid_image", "scoring_failed"}
     assert mixed["errors"] == 3
     assert mixed["scored"] == 1
     assert mixed["truncated"] is True

@@ -149,7 +149,7 @@
               "line": 334
             }
           ],
-          "hash": "8224f0d2baa2a9c159eed948203f765ee5e1a9289a5015216e15b335170ad027",
+          "hash": "9e731fb300f6b72c1f1eba06c79fa8c149d141105a9ba30dc7eeac9556b46ede",
           "path": "packages/decisions/src/decisions/client.py"
         },
         {
@@ -189,90 +189,95 @@
             {
               "in": "serve_capped",
               "kind": "raise",
-              "line": 161
+              "line": 160
             },
             {
               "in": "serve_capped",
               "kind": "raise",
-              "line": 166
+              "line": 165
             },
             {
               "in": "_wire_model",
               "kind": "raise",
-              "line": 186
+              "line": 185
             },
             {
               "in": "_default_fetch",
               "kind": "except",
-              "line": 202
+              "line": 201
             },
             {
               "in": "_default_fetch",
               "kind": "except",
+              "line": 203
+            },
+            {
+              "in": "_default_fetch",
+              "kind": "raise",
               "line": 204
             },
             {
-              "in": "_default_fetch",
+              "in": "client",
               "kind": "raise",
-              "line": 205
+              "line": 223
             },
             {
               "in": "client",
               "kind": "raise",
-              "line": 224
-            },
-            {
-              "in": "client",
-              "kind": "raise",
-              "line": 244
+              "line": 243
             },
             {
               "in": "client",
               "kind": "except",
+              "line": 250
+            },
+            {
+              "in": "client",
+              "kind": "raise",
               "line": 251
             },
             {
               "in": "client",
               "kind": "raise",
-              "line": 252
+              "line": 253
             },
             {
               "in": "client",
               "kind": "raise",
-              "line": 254
-            },
-            {
-              "in": "client",
-              "kind": "raise",
-              "line": 257
+              "line": 256
             },
             {
               "in": "_lomo_row",
               "kind": "raise",
-              "line": 313
+              "line": 312
             },
             {
               "in": "_lomo_row",
               "kind": "raise",
-              "line": 317
+              "line": 316
             },
             {
               "in": "_lomo_row",
               "kind": "raise",
-              "line": 319
+              "line": 318
+            },
+            {
+              "in": "_lomo_row",
+              "kind": "raise",
+              "line": 320
             },
             {
               "in": "fit_lomo",
               "kind": "raise",
-              "line": 326
+              "line": 327
             },
             {
               "in": "fit_lomo",
               "kind": "raise",
-              "line": 333
+              "line": 334
             }
           ],
-          "hash": "caa9edec41f14bdf02bd76ac6259341366f9a5dc6c2cd917e0b07a246d0c80b9",
+          "hash": "5dc01171e182e5ee7cac2ca5d01d551f5bf2eb11e45b804b967869fe4acd4884",
           "importsFiles": [
             "packages/decisions/src/decisions/client.py"
           ],
@@ -292,6 +297,7 @@
             "test_posts_the_pin_and_stamps_the_date_on_the_answer",
             "test_questions_wire_the_shape_the_api_expects",
             "test_refuses_a_different_snapshot_on_the_answer",
+            "test_refuses_a_missing_echo",
             "test_refuses_a_request_with_no_questions_before_calling",
             "test_refuses_a_router_that_comes_back_on_the_answer",
             "test_refuses_anything_but_the_pin_before_the_request",
@@ -304,7 +310,7 @@
             "test_the_default_transport_reports_an_unreachable_host",
             "test_usage_that_is_not_a_number_is_left_blank"
           ],
-          "hash": "e8d81a9bfe648c587d443021132e0dfb30576de441ed6f617e2274f0838b28aa",
+          "hash": "f9ccd75a403043b84c6d01d041477d1ca6d26d33bd038cf578bd80cb6ffa16ca",
           "importsFiles": [
             "packages/decisions/src/decisions/__init__.py",
             "packages/decisions/src/decisions/client.py",
@@ -327,6 +333,7 @@
         },
         {
           "exports": [
+            "test_ambiguous_serve_options_and_invalid_training_data",
             "test_an_uncapped_call_uses_the_fake_torch_and_not_the_card",
             "test_client_accepts_a_base_that_already_names_the_path",
             "test_client_posts_systemone_and_stamps_the_revision",
@@ -342,7 +349,7 @@
             "test_the_cap_is_applied_only_when_cuda_is_there",
             "test_the_pin_is_a_revision_hash_and_not_jevs_band"
           ],
-          "hash": "f09251dc2300c27e6ff74e0c680ef65108623bd8bd063bbb10039c38402be8c1",
+          "hash": "d6965ba5d0ce3a59d987bbcfc907847382cea493579fc3e9c4da11f9cf157591",
           "importsFiles": [
             "packages/decisions/src/decisions/__init__.py",
             "packages/decisions/src/decisions/client.py",
@@ -463,112 +470,132 @@
               "line": 66
             },
             {
-              "in": "load_question_result",
+              "in": "_unit",
               "kind": "raise",
-              "line": 72
+              "line": 73
+            },
+            {
+              "in": "_band",
+              "kind": "raise",
+              "line": 79
+            },
+            {
+              "in": "_band",
+              "kind": "raise",
+              "line": 82
             },
             {
               "in": "load_question_result",
               "kind": "raise",
-              "line": 78
+              "line": 88
             },
             {
               "in": "load_question_result",
               "kind": "raise",
-              "line": 81
+              "line": 94
             },
             {
               "in": "load_question_result",
               "kind": "raise",
-              "line": 84
+              "line": 97
             },
             {
               "in": "load_question_result",
               "kind": "raise",
-              "line": 86
+              "line": 100
             },
             {
               "in": "load_question_result",
               "kind": "raise",
-              "line": 89
+              "line": 102
             },
             {
               "in": "load_question_result",
               "kind": "raise",
-              "line": 96
+              "line": 104
+            },
+            {
+              "in": "load_question_result",
+              "kind": "raise",
+              "line": 107
+            },
+            {
+              "in": "load_question_result",
+              "kind": "raise",
+              "line": 113
             },
             {
               "in": "_check_instructions",
               "kind": "raise",
-              "line": 120
+              "line": 137
             },
             {
               "in": "_check_instructions",
-              "kind": "raise",
-              "line": 122
-            },
-            {
-              "in": "_check_pin",
-              "kind": "raise",
-              "line": 130
-            },
-            {
-              "in": "_answered_band",
               "kind": "raise",
               "line": 139
             },
             {
-              "in": "_probabilities",
+              "in": "_check_pin",
               "kind": "raise",
-              "line": 146
+              "line": 147
+            },
+            {
+              "in": "_answered_band",
+              "kind": "raise",
+              "line": 156
             },
             {
               "in": "_probabilities",
               "kind": "raise",
-              "line": 150
+              "line": 163
             },
             {
               "in": "_probabilities",
               "kind": "raise",
-              "line": 153
+              "line": 167
+            },
+            {
+              "in": "_probabilities",
+              "kind": "raise",
+              "line": 170
             },
             {
               "in": "which_take",
               "kind": "raise",
-              "line": 168
+              "line": 185
             },
             {
               "in": "which_take",
               "kind": "raise",
-              "line": 172
+              "line": 189
             },
             {
               "in": "which_take",
               "kind": "raise",
-              "line": 174
+              "line": 191
             },
             {
               "in": "which_take",
               "kind": "raise",
-              "line": 192
+              "line": 209
             },
             {
               "in": "phrase_clean",
               "kind": "raise",
-              "line": 220
+              "line": 237
             },
             {
               "in": "phrase_clean",
               "kind": "raise",
-              "line": 222
+              "line": 241
             },
             {
               "in": "phrase_clean",
               "kind": "raise",
-              "line": 234
+              "line": 253
             }
           ],
-          "hash": "a4ca889c2306356076451d1a59b39568e50a30b49f5d557b7b3ca17aa19a037f",
+          "hash": "0d5cab395503570683accc1723201b1d155d0213d0bfc376b21f35ab06a36427",
           "importOrder": [
             "packages/ears/src/ai_ears/record.py",
             "packages/decisions/src/decisions/__init__.py"
@@ -876,7 +903,7 @@
             "test_which_take_returns_probabilities_and_no_winner",
             "test_which_take_through_the_real_client_never_leaves_the_machine"
           ],
-          "hash": "ca443ade70e4c567ad8a2f7aabc7094442daf5a50a86f9d9a681dbe07637f3bb",
+          "hash": "8410f3a2800b5067a9393cd78f8ebc52c3efc6f6b7414ba5cb47655080c694ab",
           "importOrder": [
             "packages/ears/src/ai_ears/questions.py",
             "packages/ears/src/ai_ears/record.py",
@@ -944,7 +971,7 @@
       "dynamicSpawnsInTests": 0,
       "dynamicWrites": 0,
       "entryPoints": [
-        "packages/eyes/src/ai_eyes_mcp/server.py"
+        "packages/eyes/src/ai_eyes_mcp/__main__.py"
       ],
       "externals": 0,
       "files": [
@@ -989,7 +1016,7 @@
           "path": "packages/eyes/README.ja.md"
         },
         {
-          "hash": "4258835644ac74c68e8d85483a2a41404ed0a05e0c6e585e443ffeced9e0e145",
+          "hash": "9f011db691708f5d24fe6cc00b8411203fec4acf75e61b0d402962a360cad971",
           "path": "packages/eyes/README.md"
         },
         {
@@ -1033,7 +1060,7 @@
           "path": "packages/eyes/codecov.yml"
         },
         {
-          "hash": "b2176b02803744826defed1db3c5a80b191d3d250249caa8f59ff229f4e675af",
+          "hash": "cb8a8cb82c3d3e98a58a9ac1a92590c91fb856e0b09c7be860c6852b47cb3181",
           "path": "packages/eyes/docs/README.md"
         },
         {
@@ -1049,7 +1076,7 @@
           "path": "packages/eyes/docs/honest-judgment.md"
         },
         {
-          "hash": "d064c99c625ed87f641e746bf8fb23a3cb2d7c788a0e3087ce6fb783aeccfb83",
+          "hash": "dd54922e7d03f4027b3ea5bba30375aab59e02544a2a4413e308442d105e6a7f",
           "path": "packages/eyes/docs/install-and-validate.md"
         },
         {
@@ -1057,11 +1084,11 @@
           "path": "packages/eyes/docs/logo.png"
         },
         {
-          "hash": "48333c5983289b99fc9ef0f9c77ce3d68a49fde21c0c31996ca5814d169f3400",
+          "hash": "5807415c51b2e7e561fca3714461bec0baa959c099f6e59a1a1dc4c16ad9234b",
           "path": "packages/eyes/docs/tools.md"
         },
         {
-          "hash": "a361643eb32cd8f5c52cc05d2fe631ad3c0503bde810626eb972e319297490de",
+          "hash": "c7c9a3ddf45add3b6378a96a17341ba6da0296181754dfbd2fa0258a3e480dbd",
           "path": "packages/eyes/pyproject.toml"
         },
         {
@@ -1121,11 +1148,11 @@
           "path": "packages/eyes/site/astro.config.mjs"
         },
         {
-          "hash": "14332938d0fcfb8c84e28150c0179f95b793ed967dc59fdc99c0757cce5ad262",
+          "hash": "4de7daed2d4ad8dbda3d6061a7d5854b943adadfcfc6182e695d61288cc51482",
           "path": "packages/eyes/site/package-lock.json"
         },
         {
-          "hash": "d1dc6e98bd03651ba3a1af63a3f522528a9dd6d319a8a200ed1aadb6fc01e99e",
+          "hash": "2efdbff62546f4dfe944c73eabd0ec3b2c96d576e9fbf41907d9a94f953a7349",
           "path": "packages/eyes/site/package.json"
         },
         {
@@ -1336,11 +1363,34 @@
           "path": "packages/eyes/src/ai_eyes_mcp/__init__.py"
         },
         {
-          "hash": "492379e8600334c6b1e4dc9c6263d783effca16210735be9aebaa4e4d3c761a9",
+          "entry": "main",
+          "entryRule": 0,
+          "exports": [
+            "main"
+          ],
+          "hash": "ae8099c65ff4b1652b67b870fec43e949f7c9144be7e3be05b586d67ca918759",
           "importsFiles": [
+            "packages/eyes/src/ai_eyes_mcp/__init__.py",
             "packages/eyes/src/ai_eyes_mcp/server.py"
           ],
-          "path": "packages/eyes/src/ai_eyes_mcp/__main__.py"
+          "path": "packages/eyes/src/ai_eyes_mcp/__main__.py",
+          "sequences": [
+            {
+              "calls": [
+                {
+                  "line": 18,
+                  "name": "main",
+                  "target": {
+                    "file": "packages/eyes/src/ai_eyes_mcp/server.py"
+                  }
+                }
+              ],
+              "exported": true,
+              "invokedAtTopLevel": true,
+              "isDefaultExport": false,
+              "name": "main"
+            }
+          ]
         },
         {
           "hash": "070e679401206e4eb239cb63d9c49e10ad92cfcb8987c742f70d75f6253d5ae2",
@@ -1355,8 +1405,6 @@
           "path": "packages/eyes/src/ai_eyes_mcp/assets/selftest/knight.png"
         },
         {
-          "entry": "configure_logging",
-          "entryRule": 1,
           "exports": [
             "assert_cold_status",
             "confidence_from_magnitude",
@@ -1486,16 +1534,15 @@
           "importsFiles": [
             "packages/eyes/src/ai_eyes_mcp/__init__.py"
           ],
-          "path": "packages/eyes/src/ai_eyes_mcp/engine.py",
-          "sequences": []
+          "path": "packages/eyes/src/ai_eyes_mcp/engine.py"
         },
         {
           "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
           "path": "packages/eyes/src/ai_eyes_mcp/py.typed"
         },
         {
-          "entry": "main",
-          "entryRule": 0,
+          "entry": "_construct_engine",
+          "entryRule": 1,
           "exports": [
             "eyes_selftest",
             "eyes_status",
@@ -1511,97 +1558,82 @@
             {
               "in": "_construct_engine",
               "kind": "except",
-              "line": 67
+              "line": 69
             },
             {
               "in": "_construct_engine",
               "kind": "raise",
-              "line": 74
+              "line": 76
             },
             {
               "in": "_parse_baseline_pairs",
               "kind": "raise",
-              "line": 85
+              "line": 96
             },
             {
               "in": "_parse_baseline_pairs",
               "kind": "raise",
-              "line": 102
+              "line": 113
             },
             {
               "in": "_ensure_engine_ready",
               "kind": "except",
-              "line": 166
+              "line": 180
             },
             {
               "in": "_ensure_engine_ready",
               "kind": "raise",
-              "line": 167
+              "line": 181
             },
             {
               "in": "image_contains",
               "kind": "raise",
-              "line": 230
+              "line": 244
             },
             {
               "in": "image_contains",
               "kind": "except",
-              "line": 236
+              "line": 250
             },
             {
               "in": "image_contains",
               "kind": "raise",
-              "line": 237
+              "line": 251
             },
             {
               "in": "image_classify",
               "kind": "raise",
-              "line": 270
+              "line": 284
             },
             {
               "in": "image_classify",
               "kind": "raise",
-              "line": 272
+              "line": 286
             },
             {
               "in": "image_classify",
               "kind": "except",
-              "line": 280
+              "line": 294
             },
             {
               "in": "image_classify",
               "kind": "raise",
-              "line": 281
+              "line": 295
             },
             {
               "in": "image_compare",
               "kind": "except",
-              "line": 341
+              "line": 355
             },
             {
               "in": "image_compare",
               "kind": "raise",
-              "line": 342
+              "line": 356
             },
             {
               "in": "image_rank",
               "kind": "raise",
-              "line": 389
-            },
-            {
-              "in": "image_rank",
-              "kind": "raise",
-              "line": 391
-            },
-            {
-              "in": "image_rank",
-              "kind": "raise",
-              "line": 393
-            },
-            {
-              "in": "image_rank",
-              "kind": "except",
-              "line": 404
+              "line": 403
             },
             {
               "in": "image_rank",
@@ -1609,34 +1641,34 @@
               "line": 405
             },
             {
-              "in": "image_score_batch",
+              "in": "image_rank",
               "kind": "raise",
-              "line": 459
+              "line": 407
             },
             {
-              "in": "image_score_batch",
-              "kind": "raise",
-              "line": 461
-            },
-            {
-              "in": "image_score_batch",
-              "kind": "raise",
-              "line": 463
-            },
-            {
-              "in": "image_score_batch",
+              "in": "image_rank",
               "kind": "except",
+              "line": 418
+            },
+            {
+              "in": "image_rank",
+              "kind": "raise",
+              "line": 419
+            },
+            {
+              "in": "image_score_batch",
+              "kind": "raise",
+              "line": 473
+            },
+            {
+              "in": "image_score_batch",
+              "kind": "raise",
               "line": 475
             },
             {
               "in": "image_score_batch",
               "kind": "raise",
-              "line": 476
-            },
-            {
-              "in": "image_score_batch",
-              "kind": "except",
-              "line": 487
+              "line": 477
             },
             {
               "in": "image_score_batch",
@@ -1645,31 +1677,56 @@
             },
             {
               "in": "image_score_batch",
+              "kind": "raise",
+              "line": 490
+            },
+            {
+              "in": "image_score_batch",
               "kind": "except",
-              "line": 495
+              "line": 501
+            },
+            {
+              "in": "image_score_batch",
+              "kind": "except",
+              "line": 503
+            },
+            {
+              "in": "image_score_batch",
+              "kind": "except",
+              "line": 509
+            },
+            {
+              "in": "eyes_status",
+              "kind": "except",
+              "line": 548
+            },
+            {
+              "in": "eyes_status",
+              "kind": "raise",
+              "line": 549
             },
             {
               "in": "image_verify",
               "kind": "except",
-              "line": 590
+              "line": 607
             },
             {
               "in": "image_verify",
               "kind": "raise",
-              "line": 591
-            },
-            {
-              "in": "eyes_selftest",
-              "kind": "except",
               "line": 608
             },
             {
               "in": "eyes_selftest",
+              "kind": "except",
+              "line": 625
+            },
+            {
+              "in": "eyes_selftest",
               "kind": "raise",
-              "line": 609
+              "line": 626
             }
           ],
-          "hash": "7e97c80aa2841bf6793b06ecbb7b5aeaa611bef1fd529f3d69e8cc587b9a3610",
+          "hash": "68b10d53096c49f4a2d1438d111be040931454b31152ab44919c547569977b99",
           "importsFiles": [
             "packages/eyes/src/ai_eyes_mcp/engine.py"
           ],
@@ -1678,14 +1735,14 @@
             {
               "calls": [
                 {
-                  "line": 59,
+                  "line": 61,
                   "name": "SigLIPEngine",
                   "target": {
                     "file": "packages/eyes/src/ai_eyes_mcp/engine.py"
                   }
                 },
                 {
-                  "line": 63,
+                  "line": 65,
                   "name": "DEFAULT_CACHE_DIR",
                   "passed": true,
                   "target": {
@@ -1693,7 +1750,7 @@
                   }
                 },
                 {
-                  "line": 64,
+                  "line": 66,
                   "name": "DEFAULT_DEVICE",
                   "passed": true,
                   "target": {
@@ -1701,7 +1758,7 @@
                   }
                 },
                 {
-                  "line": 65,
+                  "line": 67,
                   "name": "DEFAULT_DTYPE",
                   "passed": true,
                   "target": {
@@ -1717,14 +1774,14 @@
             {
               "calls": [
                 {
-                  "line": 116,
+                  "line": 127,
                   "name": "round_margin",
                   "target": {
                     "file": "packages/eyes/src/ai_eyes_mcp/engine.py"
                   }
                 },
                 {
-                  "line": 118,
+                  "line": 129,
                   "name": "confidence_from_magnitude",
                   "target": {
                     "file": "packages/eyes/src/ai_eyes_mcp/engine.py"
@@ -1739,7 +1796,7 @@
             {
               "calls": [
                 {
-                  "line": 244,
+                  "line": 258,
                   "name": "round_preserving_gt",
                   "target": {
                     "file": "packages/eyes/src/ai_eyes_mcp/engine.py"
@@ -1754,7 +1811,7 @@
             {
               "calls": [
                 {
-                  "line": 289,
+                  "line": 303,
                   "name": "display_round",
                   "target": {
                     "file": "packages/eyes/src/ai_eyes_mcp/engine.py"
@@ -1769,7 +1826,7 @@
             {
               "calls": [
                 {
-                  "line": 116,
+                  "line": 127,
                   "name": "round_margin",
                   "target": {
                     "file": "packages/eyes/src/ai_eyes_mcp/engine.py"
@@ -1777,7 +1834,7 @@
                   "via": "_separation"
                 },
                 {
-                  "line": 118,
+                  "line": 129,
                   "name": "confidence_from_magnitude",
                   "target": {
                     "file": "packages/eyes/src/ai_eyes_mcp/engine.py"
@@ -1793,7 +1850,7 @@
             {
               "calls": [
                 {
-                  "line": 430,
+                  "line": 444,
                   "name": "round_margin",
                   "target": {
                     "file": "packages/eyes/src/ai_eyes_mcp/engine.py"
@@ -1808,7 +1865,7 @@
             {
               "calls": [
                 {
-                  "line": 484,
+                  "line": 498,
                   "name": "round_preserving_gt",
                   "target": {
                     "file": "packages/eyes/src/ai_eyes_mcp/engine.py"
@@ -1923,6 +1980,34 @@
           "testFramework": "pytest"
         },
         {
+          "exports": [
+            "test_cli_exits_before_server_import",
+            "test_engine_error_codes",
+            "test_guide_lists_all_tools",
+            "test_invalid_inputs_and_load_errors",
+            "test_published_limits"
+          ],
+          "hash": "e0ec28ac1a365e33cfa85173bab6dd59fea4e3a20674dd5021ac07d118ea760f",
+          "importOrder": [
+            "packages/eyes/src/ai_eyes_mcp/__init__.py",
+            "packages/eyes/src/ai_eyes_mcp/server.py",
+            "packages/eyes/src/ai_eyes_mcp/__main__.py",
+            "packages/eyes/src/ai_eyes_mcp/engine.py"
+          ],
+          "importsFiles": [
+            "packages/eyes/src/ai_eyes_mcp/__init__.py",
+            "packages/eyes/src/ai_eyes_mcp/__main__.py",
+            "packages/eyes/src/ai_eyes_mcp/engine.py",
+            "packages/eyes/src/ai_eyes_mcp/server.py"
+          ],
+          "path": "packages/eyes/tests/test_cli_contract.py",
+          "pytestStyle": true,
+          "spawns": [
+            "packages/eyes/src/ai_eyes_mcp/__main__.py"
+          ],
+          "testFramework": "pytest"
+        },
+        {
           "hash": "669f118262c71153096ed35661b93b763d7fbeff30cb4b4c0bbd82c9216774f9",
           "importsFiles": [
             "packages/eyes/src/ai_eyes_mcp/server.py",
@@ -2007,7 +2092,7 @@
             "test_tools_refuse_bad_input_and_map_engine_errors",
             "test_truncation_check_never_raises"
           ],
-          "hash": "e7a9a305ef3bca251de010fa266574187ee8de280dcfca33843f195f9c865b02",
+          "hash": "a3ef060d325b384c321ff0e46fbb1a75429acbe1f87248b0a687b282d6513887",
           "importOrder": [
             "packages/eyes/src/ai_eyes_mcp/engine.py",
             "packages/eyes/src/ai_eyes_mcp/__init__.py",
@@ -2103,7 +2188,7 @@
       "testRunners": [
         "pytest"
       ],
-      "testedBy": 10,
+      "testedBy": 11,
       "unresolvedSites": 0
     },
     {
@@ -2275,7 +2360,7 @@
           "path": "LICENSE"
         },
         {
-          "hash": "f74a4b8e13b30fdaea959ef602f3342d2fb0809b3931359ad2bf6e257dc168a5",
+          "hash": "5a05bada42acb275a04ba34aa6b1d52c17ded304c646eb322f88878cac699c16",
           "path": "README.md"
         },
         {
@@ -2814,7 +2899,7 @@
         {
           "boundary": "eyes",
           "depth": 0,
-          "files": 13
+          "files": 14
         },
         {
           "boundary": "fuzz",
@@ -2929,7 +3014,7 @@
         {
           "config": "pyproject.toml",
           "coverage": true,
-          "files": 17,
+          "files": 18,
           "job": "pytest",
           "runner": "pytest",
           "step": "pytest"
@@ -3062,13 +3147,13 @@
         {
           "boundary": "eyes",
           "depth": 0,
-          "files": 3
+          "files": 4
         }
       ],
       "readers": [],
       "runs": [
         {
-          "path": "packages/eyes/src/ai_eyes_mcp/server.py",
+          "path": "packages/eyes/src/ai_eyes_mcp/__main__.py",
           "runKind": "executes"
         }
       ],
@@ -3160,8 +3245,8 @@
   ],
   "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "9980ba08621de4b4f51bec9d8a1e2cedd9516d1d",
-    "tracked": 123
+    "commit": "8366fe0cb525a091c4fbe325d5d479f8ecc1874e",
+    "tracked": 124
   },
   "landings": [
     {
@@ -3885,6 +3970,6 @@
   "packagesPublished": [],
   "submodules": [],
   "symlinks": [],
-  "testFiles": 35,
+  "testFiles": 36,
   "unassigned": []
 }

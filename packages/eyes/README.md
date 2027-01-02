@@ -56,8 +56,12 @@ describes, ai-eyes measures.**
 
 ## Quick Start
 
+Run these commands from `packages/eyes` in the sense-si checkout.
+
 ```bash
 pip install -e .
+ai-eyes --help
+ai-eyes --version
 ai-eyes  # starts STDIO server
 ```
 
@@ -302,6 +306,8 @@ This tool operates **locally only**.
 
 ## Development
 
+From `packages/eyes` with an activated virtual environment, run the package tests.
+
 ```bash
 # Install in editable mode with dev dependencies
 pip install -e ".[dev]"
@@ -316,7 +322,7 @@ pytest
 bash verify.sh
 ```
 
-Use the **console script** `pytest`, not `python -m pytest`. The latter puts the
+For this package, use the **console script** `pytest`, not `python -m pytest`. The latter puts the
 working directory on `sys.path` and can hide an import failure that CI will
 catch.
 

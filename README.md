@@ -26,10 +26,13 @@ docs/contract.md        what the packages are allowed to decide
 docs/adapter.md         how a jam receipt becomes a record
 ```
 
-Install is not required to run the tests. From this directory:
+From the repository root, install the locked workspace and run the CI-safe tests.
 
 ```bash
-python -m pytest
+uv sync --frozen --all-extras --dev
+uv run pytest -m "not dogfood and not kev"
 ```
 
-The import for the juror is `decisions`. Ears imports it. Eyes, when it arrives, imports neither.
+For the standalone Eyes installation, see [the package guide](packages/eyes/docs/install-and-validate.md).
+
+The import for the juror is `decisions`. Ears imports it. Eyes imports neither.

@@ -14,14 +14,14 @@ ai-eyes wraps **SigLIP2** — a *discriminative* vision model. It doesn't genera
 
 ## Pages
 
-- [The 7 tools](tools.md) — what each does, with examples.
+- [The 8 tools](tools.md) — what each does, with examples.
 - [Honest judgment](honest-judgment.md) — how to get reliable verdicts (prefer relative ranking over absolute thresholds).
 - [Install & validate](install-and-validate.md) — set up + prove the install is calibrated with `eyes_selftest`.
 - [Architecture](architecture.md) — image + query → SigLIP2 → sigmoid → verdict.
 
 ## At a glance
 
-- **7 tools**, STDIO MCP server (FastMCP v3), SigLIP2 SO400M (`google/siglip2-so400m-patch14-384`).
+- **8 tools**, STDIO MCP server (FastMCP v3), SigLIP2 SO400M (`google/siglip2-so400m-patch14-384`).
 - **Deterministic** (no sampling) — same image + query → identical score.
 - ~100 ms/query on GPU; runs on CPU too. First call loads the model (~10–20 s).
 - Read-only: it analyzes image paths you give it. No writes, no telemetry, no network egress by default (the one-time model download excepted).

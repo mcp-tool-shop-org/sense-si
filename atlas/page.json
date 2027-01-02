@@ -97,132 +97,59 @@
   ],
   "changes": {
     "fileCounts": {
-      "added": 8,
+      "added": 1,
       "assigned": 0,
-      "changed": 21,
+      "changed": 17,
       "moved": 0,
-      "parts": 8,
+      "parts": 4,
       "removed": 0,
       "unassigned": 0
     },
     "items": [
       {
-        "kind": "import-added",
-        "sentence": "fuzz now imports decisions.",
-        "subjects": [
-          "fuzz",
-          "decisions"
-        ]
-      },
-      {
-        "kind": "import-added",
-        "sentence": "fuzz now imports ears.",
-        "subjects": [
-          "fuzz",
-          "ears"
-        ]
-      },
-      {
-        "kind": "import-added",
-        "sentence": "fuzz now imports eyes.",
-        "subjects": [
-          "fuzz",
-          "eyes"
-        ]
-      },
-      {
-        "kind": "import-added",
-        "sentence": "And 4 more new imports between parts.",
-        "subjects": []
-      },
-      {
         "kind": "door",
-        "sentence": "CI's push trigger now also names `fuzz/**`, `tests/**` and `uv.lock`.",
+        "sentence": "ai-eyes now also runs packages/eyes/src/ai_eyes_mcp/__main__.py.",
         "subjects": [
-          ".github/workflows/ci.yml"
+          "packages/eyes/pyproject.toml",
+          "packages/eyes/src/ai_eyes_mcp/__main__.py"
         ]
       },
       {
         "kind": "door",
-        "sentence": "CI now also runs tests/.",
+        "sentence": "ai-eyes no longer runs packages/eyes/src/ai_eyes_mcp/server.py.",
         "subjects": [
-          ".github/workflows/ci.yml",
-          "tests/"
-        ]
-      },
-      {
-        "kind": "door",
-        "sentence": "CI now also checks fuzz/, packages/decisions/, packages/ears/ and 2 more.",
-        "subjects": [
-          ".github/workflows/ci.yml",
-          "fuzz/",
-          "packages/decisions/",
-          "packages/ears/",
-          "packages/eyes/src/",
-          "tools/"
-        ]
-      },
-      {
-        "kind": "door",
-        "sentence": "And 1 more change to a door.",
-        "subjects": []
-      },
-      {
-        "kind": "landing",
-        "sentence": "packages/decisions/ is now also read by pyproject.toml.",
-        "subjects": [
-          "packages/decisions/",
-          "pyproject.toml"
-        ]
-      },
-      {
-        "kind": "landing",
-        "sentence": "packages/decisions/src/ is now also read by fuzz/fuzz_sense_si.py.",
-        "subjects": [
-          "packages/decisions/src/",
-          "fuzz/fuzz_sense_si.py"
-        ]
-      },
-      {
-        "kind": "landing",
-        "sentence": "packages/ears/ is now read by pyproject.toml.",
-        "subjects": [
-          "packages/ears/",
-          "pyproject.toml"
-        ]
-      },
-      {
-        "kind": "landing",
-        "sentence": "And 4 more new writers and readers of places.",
-        "subjects": []
-      },
-      {
-        "kind": "part",
-        "sentence": "fuzz is a new part, drawn from `fuzz/**`.",
-        "subjects": [
-          "fuzz"
-        ]
-      },
-      {
-        "kind": "part",
-        "sentence": "tests is a new part, drawn from `tests/**`.",
-        "subjects": [
-          "tests"
+          "packages/eyes/pyproject.toml",
+          "packages/eyes/src/ai_eyes_mcp/server.py"
         ]
       },
       {
         "kind": "counts",
-        "sentence": "8 files added and 21 changed content, across 8 parts.",
+        "sentence": "1 file added and 17 changed content, across 4 parts.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "514d579ee042b987303b7b1a2ca8d5f69120cada",
-      "generatedAt": "2026-12-05T19:24:03.332Z"
+      "commit": "9980ba08621de4b4f51bec9d8a1e2cedd9516d1d",
+      "generatedAt": "2026-12-08T11:36:22.256Z"
     },
     "unchanged": false
   },
   "changesTogether": [
+    {
+      "a": "packages/decisions/tests/test_client.py",
+      "b": "packages/ears/tests/test_questions.py",
+      "either": 6,
+      "partLabels": [
+        "decisions",
+        "ears"
+      ],
+      "parts": [
+        "decisions",
+        "ears"
+      ],
+      "relation": "b-imports-a",
+      "shared": 4
+    },
     {
       "a": "src/ai_eyes_mcp/server.py",
       "b": "tests/test_server_ci.py",
@@ -240,13 +167,14 @@
     }
   ],
   "changesTogetherNote": [
+    "2 files changed together with their own tests, as expected.",
     "Confidence is low: fewer than 25 source files reach 10 revisions in the window.",
     "Window: 180 days; a pair counts from 3 shared commits, since 2 source files reach 10 revisions; the floor rises to 10 when 25 do."
   ],
-  "changesTogetherWithTests": 0,
-  "commit": "9980ba08621de4b4f51bec9d8a1e2cedd9516d1d",
+  "changesTogetherWithTests": 2,
+  "commit": "8366fe0cb525a091c4fbe325d5d479f8ecc1874e",
   "defaultBranch": "main",
-  "derived": "9 parts, mostly Python (32 files), CSS (2), TypeScript (2), Astro (1), JavaScript (1) and shell (1). Work enters through 3 doors; the busiest is CI, which reaches 6 parts. People run ai-eyes.",
+  "derived": "9 parts, mostly Python (33 files), CSS (2), TypeScript (2), Astro (1), JavaScript (1) and shell (1). Work enters through 3 doors; the busiest is CI, which reaches 6 parts. People run ai-eyes.",
   "doors": [
     {
       "checks": [
@@ -277,7 +205,7 @@
         {
           "boundary": "eyes",
           "depth": 0,
-          "files": 13
+          "files": 14
         },
         {
           "boundary": "fuzz",
@@ -303,7 +231,7 @@
         "tests/"
       ],
       "runsCount": 5,
-      "runsMore": 10,
+      "runsMore": 11,
       "sends": [
         "uploads coverage to Codecov"
       ],
@@ -351,11 +279,11 @@
         {
           "boundary": "eyes",
           "depth": 0,
-          "files": 3
+          "files": 4
         }
       ],
       "runs": [
-        "packages/eyes/src/ai_eyes_mcp/server.py"
+        "packages/eyes/src/ai_eyes_mcp/__main__.py"
       ],
       "runsCount": 1,
       "runsMore": 0,
@@ -431,7 +359,7 @@
       ]
     }
   ],
-  "generatedAt": "2026-12-08T11:36:22.256Z",
+  "generatedAt": "2027-01-02T03:28:01.264Z",
   "limits": [
     "6 reads use paths built at run time and are not named here.",
     "3 writes and 11 reads go to a path their caller passes, not to this repository.",
@@ -455,17 +383,18 @@
   "sequences": [],
   "startDoor": "packages/eyes/pyproject.toml#ai-eyes",
   "startHere": [
+    "packages/eyes/src/ai_eyes_mcp/__main__.py",
     "packages/eyes/src/ai_eyes_mcp/server.py",
     "packages/eyes/src/ai_eyes_mcp/engine.py"
   ],
   "startReason": "This path follows ai-eyes (a command people run) from its entry, since CI runs only tests, scripts that import no code here and checks.",
   "summary": null,
   "summaryFrom": null,
-  "testFiles": 35,
+  "testFiles": 36,
   "testedBy": {
     "decisions": 6,
     "ears": 5,
-    "eyes": 10,
+    "eyes": 11,
     "tools": 3
   },
   "testedCodeParts": 4,
