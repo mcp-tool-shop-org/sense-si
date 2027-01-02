@@ -96,7 +96,7 @@
       "confidence": "low",
       "highWater": null,
       "name": "eyes",
-      "qualifyingSourceCommits": 4,
+      "qualifyingSourceCommits": 5,
       "rebaseline": null
     },
     {
@@ -238,8 +238,8 @@
         "path": "README.ja.md"
       },
       {
-        "commits": 22,
-        "lines": 240,
+        "commits": 23,
+        "lines": 249,
         "path": "README.md"
       },
       {
@@ -263,8 +263,8 @@
         "path": "SHIP_GATE.md"
       },
       {
-        "commits": 22,
-        "lines": 684,
+        "commits": 23,
+        "lines": 723,
         "path": "atlas/README.md"
       },
       {
@@ -273,18 +273,18 @@
         "path": "atlas/boundaries.yaml"
       },
       {
-        "commits": 22,
-        "lines": 2403,
+        "commits": 23,
+        "lines": 2552,
         "path": "atlas/page.json"
       },
       {
-        "commits": 22,
-        "lines": 49260,
+        "commits": 23,
+        "lines": 49490,
         "path": "atlas/statistics.json"
       },
       {
-        "commits": 22,
-        "lines": 9887,
+        "commits": 23,
+        "lines": 10202,
         "path": "atlas/structure.json"
       },
       {
@@ -553,8 +553,8 @@
         "path": "packages/eyes/README.ja.md"
       },
       {
-        "commits": 5,
-        "lines": 676,
+        "commits": 6,
+        "lines": 684,
         "path": "packages/eyes/README.md"
       },
       {
@@ -608,8 +608,8 @@
         "path": "packages/eyes/codecov.yml"
       },
       {
-        "commits": 2,
-        "lines": 54,
+        "commits": 3,
+        "lines": 58,
         "path": "packages/eyes/docs/README.md"
       },
       {
@@ -628,8 +628,8 @@
         "path": "packages/eyes/docs/honest-judgment.md"
       },
       {
-        "commits": 5,
-        "lines": 98,
+        "commits": 6,
+        "lines": 112,
         "path": "packages/eyes/docs/install-and-validate.md"
       },
       {
@@ -638,13 +638,13 @@
         "path": "packages/eyes/docs/logo.png"
       },
       {
-        "commits": 2,
-        "lines": 76,
+        "commits": 3,
+        "lines": 92,
         "path": "packages/eyes/docs/tools.md"
       },
       {
-        "commits": 5,
-        "lines": 110,
+        "commits": 6,
+        "lines": 112,
         "path": "packages/eyes/pyproject.toml"
       },
       {
@@ -728,8 +728,8 @@
         "path": "packages/eyes/src/ai_eyes_mcp/__init__.py"
       },
       {
-        "commits": 2,
-        "lines": 12,
+        "commits": 3,
+        "lines": 32,
         "path": "packages/eyes/src/ai_eyes_mcp/__main__.py"
       },
       {
@@ -758,8 +758,8 @@
         "path": "packages/eyes/src/ai_eyes_mcp/py.typed"
       },
       {
-        "commits": 4,
-        "lines": 1225,
+        "commits": 5,
+        "lines": 1312,
         "path": "packages/eyes/src/ai_eyes_mcp/server.py"
       },
       {
@@ -828,6 +828,11 @@
         "path": "packages/eyes/tests/test_ci_gates.py"
       },
       {
+        "commits": 1,
+        "lines": 104,
+        "path": "packages/eyes/tests/test_cli_contract.py"
+      },
+      {
         "commits": 4,
         "lines": 810,
         "path": "packages/eyes/tests/test_edge_cases.py"
@@ -843,8 +848,8 @@
         "path": "packages/eyes/tests/test_engine_dogfood.py"
       },
       {
-        "commits": 2,
-        "lines": 1104,
+        "commits": 3,
+        "lines": 1106,
         "path": "packages/eyes/tests/test_forward_ci.py"
       },
       {
@@ -1103,9 +1108,9 @@
     "level": "low",
     "reason": "fewer than 25 source files reach 10 revisions in the window"
   },
-  "generatedAt": "2027-01-02T03:28:01.264Z",
+  "generatedAt": "2027-01-02T08:57:32.056Z",
   "generatedFrom": {
-    "commit": "8366fe0cb525a091c4fbe325d5d479f8ecc1874e"
+    "commit": "767f57ad4475295ea1bf2e66bbaac2e5a3658a13"
   },
   "packageImports": {
     "filesWithLeftOutImports": 0,
@@ -1119,43 +1124,43 @@
     {
       "a": "atlas/README.md",
       "b": "atlas/page.json",
-      "either": 14,
-      "shared": 14,
+      "either": 15,
+      "shared": 15,
       "strength": 1
     },
     {
       "a": "atlas/README.md",
       "b": "atlas/statistics.json",
-      "either": 14,
-      "shared": 14,
+      "either": 15,
+      "shared": 15,
       "strength": 1
     },
     {
       "a": "atlas/README.md",
       "b": "atlas/structure.json",
-      "either": 14,
-      "shared": 14,
+      "either": 15,
+      "shared": 15,
       "strength": 1
     },
     {
       "a": "atlas/page.json",
       "b": "atlas/statistics.json",
-      "either": 14,
-      "shared": 14,
+      "either": 15,
+      "shared": 15,
       "strength": 1
     },
     {
       "a": "atlas/page.json",
       "b": "atlas/structure.json",
-      "either": 14,
-      "shared": 14,
+      "either": 15,
+      "shared": 15,
       "strength": 1
     },
     {
       "a": "atlas/statistics.json",
       "b": "atlas/structure.json",
-      "either": 14,
-      "shared": 14,
+      "either": 15,
+      "shared": 15,
       "strength": 1
     },
     {
@@ -1197,16 +1202,16 @@
     "floor": "fallen",
     "floorHeld": false,
     "floorTrigger": "revision-depth",
-    "headDate": "2026-12-30T15:44:40-05:00",
+    "headDate": "2027-01-01T22:31:49-05:00",
     "inScopeFiles": 129,
     "pinnedStart": null,
     "priorFloor": "fallen",
-    "qualifyingCommits": 84,
+    "qualifyingCommits": 85,
     "qualifyingMinimum": 30,
     "revisions": 5,
     "shared": 10,
     "sharedFloorUsed": 3,
-    "since": "2026-07-03T20:44:40.000Z",
+    "since": "2026-07-06T03:31:49.000Z",
     "sourceExtensions": [
       ".js",
       ".mjs",

@@ -449,6 +449,7 @@ def test_baseline_floor_is_not_re_embedded_on_every_call(monkeypatch, tmp_path):
         seen.append(os.path.basename(image_path))
         return vecs[os.path.basename(image_path)]
 
+    monkeypatch.setenv("AI_EYES_ALLOWED_ROOTS", str(tmp_path))
     monkeypatch.setattr(SigLIPEngine, "_embed_image_uncached", fake)
     server.engine._embed_cache.clear()
 
@@ -473,3 +474,86 @@ def test_baseline_floor_is_not_re_embedded_on_every_call(monkeypatch, tmp_path):
             f"{field} moved between identical calls: "
             f"{first[field]!r} -> {second[field]!r}"
         )
+
+
+def test_path_containment_blocks_external_paths_with_uniform_error(monkeypatch, tmp_path):
+    """Paths outside AI_EYES_ALLOWED_ROOTS fail uniformly before touching disk or engine."""
+    import json
+
+    from ai_eyes_mcp import server
+
+    allowed = tmp_path / "allowed"
+    allowed.mkdir()
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    outside_file = outside / "secret.txt"
+    outside_file.write_text("not an image", encoding="utf-8")
+    outside_missing = outside / "does_not_exist.png"
+
+    monkeypatch.setenv("AI_EYES_ALLOWED_ROOTS", str(allowed))
+    _stub_loaded(monkeypatch, server)
+    called = {"n": 0}
+
+    def fail_if_called(*args, **kwargs):
+        called["n"] += 1
+        raise AssertionError("engine must not be invoked for out-of-root paths")
+
+    monkeypatch.setattr(server.engine, "score", fail_if_called)
+    monkeypatch.setattr(server.engine, "score_multi", fail_if_called)
+    monkeypatch.setattr(server.engine, "compare", fail_if_called)
+    monkeypatch.setattr(server.engine, "similarities_to_reference", fail_if_called)
+    monkeypatch.setattr(server.engine, "_encode_text", fail_if_called)
+    monkeypatch.setattr(server.engine, "verify", fail_if_called)
+
+    # Missing file, existing directory, and existing non-image file outside allowed
+    # root must all return the identical uniform error (no 3-way path oracle).
+    errors = []
+    for probe in (str(outside_missing), str(outside), str(outside_file)):
+        with pytest.raises(ToolError) as exc_info:
+            image_contains(probe, "query")
+        errors.append(json.loads(str(exc_info.value)))
+    assert errors[0] == errors[1] == errors[2]
+    assert errors[0]["code"] == "path_not_allowed"
+
+    # All 6 image tools + baselines enforce root containment.
+    inside_img = allowed / "ok.png"
+    inside_img.write_bytes(b"stub")
+    for call in (
+        lambda: image_classify(str(outside_file), ["a"]),
+        lambda: image_compare(str(inside_img), str(outside_file)),
+        lambda: image_compare(str(inside_img), str(inside_img), baselines=[[str(inside_img), str(outside_file)]]),
+        lambda: image_rank(str(inside_img), [str(outside_file)]),
+        lambda: image_score_batch([str(outside_file)], "query"),
+        lambda: image_verify(str(outside_file), "target", ["alt"]),
+    ):
+        with pytest.raises(ToolError) as exc_info:
+            call()
+        assert json.loads(str(exc_info.value))["code"] == "path_not_allowed"
+
+    # Empty / NUL path rejected cleanly.
+    with pytest.raises(ToolError) as exc_info:
+        image_contains("bad\x00path.png", "query")
+    assert json.loads(str(exc_info.value))["code"] == "invalid_input"
+
+    # Explicit opt-in wildcard permits paths outside allowed roots.
+    monkeypatch.setenv("AI_EYES_ALLOWED_ROOTS", "*")
+    assert server._resolve_allowed_path(str(outside_file)) == str(outside_file.resolve())
+    assert called["n"] == 0
+
+
+def test_tool_error_sanitizes_file_and_image_paths():
+    import json
+
+    from ai_eyes_mcp.server import _tool_error
+
+    err_dir = json.loads(str(_tool_error(FileNotFoundError("Path is not a file: /secret/dir"))))
+    err_missing = json.loads(str(_tool_error(FileNotFoundError("Image not found: /secret/missing.png"))))
+    assert err_dir == err_missing
+    assert "/secret" not in err_dir["message"]
+    assert err_dir["code"] == "not_found"
+
+    err_corrupt = json.loads(
+        str(_tool_error(ValueError("Cannot open image (corrupt or unsupported format): /secret/a.txt")))
+    )
+    assert "/secret" not in err_corrupt["message"]
+    assert "Cannot open image" in err_corrupt["message"]

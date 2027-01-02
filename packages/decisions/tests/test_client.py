@@ -421,3 +421,137 @@ def test_omitted_sleep_pauses_between_retries(monkeypatch):
     result = client(DecisionRequest(state="s", questions=NOUL))
     assert result.answers["moves"].noul == 0.4
     assert slept == [1.0]
+
+
+def test_default_transport_reuses_one_keepalive_connection_and_recovers_stale_socket():
+    import http.server
+    import threading
+
+    accepts = {"n": 0}
+    requests_seen = {"n": 0}
+    drop_after_n = {"n": 0}
+
+    class CountingServer(http.server.ThreadingHTTPServer):
+        def get_request(self):
+            accepts["n"] += 1
+            return super().get_request()
+
+    class Handler(http.server.BaseHTTPRequestHandler):
+        protocol_version = "HTTP/1.1"
+
+        def do_POST(self):
+            requests_seen["n"] += 1
+            length = int(self.headers.get("Content-Length", "0"))
+            _ = self.rfile.read(length)
+            body = json.dumps(
+                {"model": PINNED_MODEL, "answers": {"moves": {"noul": 0.6}}}
+            ).encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            if drop_after_n["n"] and requests_seen["n"] == drop_after_n["n"]:
+                self.send_header("Connection", "close")
+                self.close_connection = True
+            self.end_headers()
+            self.wfile.write(body)
+
+        def log_message(self, *args):
+            return
+
+    server = CountingServer(("127.0.0.1", 0), Handler)
+    port = server.server_address[1]
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    client = create_decisions_client(
+        api_key="sk-or-TEST",
+        base_url=f"http://127.0.0.1:{port}",
+        retries=0,
+        attempt_timeout_s=5.0,
+    )
+    try:
+        for _ in range(5):
+            res = client(DecisionRequest(state="s", questions=NOUL))
+            assert res.answers["moves"].noul == 0.6
+        assert accepts["n"] == 1
+        assert requests_seen["n"] == 5
+
+        # Server signals Connection: close on request 6; next request opens cleanly.
+        drop_after_n["n"] = 6
+        assert client(DecisionRequest(state="s", questions=NOUL)).answers["moves"].noul == 0.6
+        assert client(DecisionRequest(state="s", questions=NOUL)).answers["moves"].noul == 0.6
+        assert accepts["n"] == 2
+    finally:
+        client.close()
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=2)
+
+
+def test_keepalive_poster_handles_stale_retry_https_proxy_and_errors(monkeypatch):
+    import http.client
+
+    from decisions.client import _KeepAlivePoster
+
+    poster = _KeepAlivePoster()
+    with pytest.raises(OSError, match="unsupported URL"):
+        poster.post("ftp://example.test/decisions", {}, b"{}", 2.0)
+
+    # Stale-socket retry on a reused connection + HTTPS connection selection + query string.
+    created = []
+
+    class FakeResp:
+        def __init__(self, status=200, payload=b"ok", will_close=False):
+            self.status = status
+            self._payload = payload
+            self.will_close = will_close
+
+        def read(self):
+            return self._payload
+
+    class FakeConn:
+        fail_next = False
+
+        def __init__(self, host, port, timeout=None, context=None):
+            self.host = host
+            self.port = port
+            self.context = context
+            self.closed = False
+            created.append(self)
+
+        def request(self, method, target, body=None, headers=None):
+            self.last = (method, target, headers)
+            if FakeConn.fail_next:
+                FakeConn.fail_next = False
+                raise http.client.RemoteDisconnected("stale")
+
+        def getresponse(self):
+            return FakeResp()
+
+        def close(self):
+            self.closed = True
+
+    monkeypatch.setattr(http.client, "HTTPSConnection", FakeConn)
+    monkeypatch.setattr("decisions.client.urllib.request.getproxies", lambda: {})
+    assert poster.post("https://example.test/decisions?x=1", {"Connection": "keep-alive"}, b"{}", 5.0) == (200, "ok")
+    assert len(created) == 1
+    assert created[0].last[1] == "/decisions?x=1"
+
+    FakeConn.fail_next = True
+    assert poster.post("https://example.test/decisions?x=1", {}, b"{}", 5.0) == (200, "ok")
+    assert len(created) == 2
+
+    # Failure on a fresh connection surfaces immediately as OSError.
+    class BrokenConn(FakeConn):
+        def request(self, *args, **kwargs):
+            raise OSError("refused")
+
+    poster.close()
+    monkeypatch.setattr(http.client, "HTTPSConnection", BrokenConn)
+    with pytest.raises(OSError, match="refused"):
+        poster.post("https://example.test/decisions", {}, b"{}", 5.0)
+
+    # Configured proxy delegates to _urlopen_post.
+    monkeypatch.setattr("decisions.client.urllib.request.getproxies", lambda: {"https": "http://proxy:8080"})
+    monkeypatch.setattr("decisions.client._urlopen_post", lambda u, h, b, t: (202, "proxied"))
+    assert poster.post("https://example.test/decisions", {}, b"{}", 5.0) == (202, "proxied")
+    poster.close()

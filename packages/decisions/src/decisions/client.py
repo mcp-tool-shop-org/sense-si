@@ -11,9 +11,13 @@ any request.
 
 from __future__ import annotations
 
+import http.client
 import json
 import math
+import ssl
+import threading
 import urllib.error
+import urllib.parse
 import urllib.request
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
@@ -187,22 +191,110 @@ def validate_answer(question: DecisionQuestion, answer: object, answer_id: str) 
     )
 
 
-def _default_fetch(url: str, init: FetchInit) -> FetchResponse:
+_STDLIB_URLOPEN = urllib.request.urlopen
+
+
+def _urlopen_post(url: str, headers: Mapping[str, str], body: bytes, timeout: float) -> tuple[int, str]:
     request = urllib.request.Request(
         url,
-        data=init["body"].encode("utf-8"),
-        headers=init["headers"],
+        data=body,
+        headers=dict(headers),
         method="POST",
     )
     try:
-        with urllib.request.urlopen(request, timeout=init["timeout"]) as response:
-            raw = response.read().decode("utf-8")
-            return FetchResponse(ok=True, status=response.status, text=lambda: raw)
+        with urllib.request.urlopen(request, timeout=timeout) as response:
+            return response.status, response.read().decode("utf-8")
     except urllib.error.HTTPError as err:
-        raw = err.read().decode("utf-8", errors="replace")
-        return FetchResponse(ok=False, status=err.code, text=lambda: raw)
+        return err.code, err.read().decode("utf-8", errors="replace")
     except urllib.error.URLError as err:
         raise OSError(str(err.reason)) from err
+
+
+class _KeepAlivePoster:
+    """Thread-safe persistent HTTP(S)/1.1 POST transport using stdlib http.client."""
+
+    def __init__(self) -> None:
+        self._lock = threading.Lock()
+        self._conn: http.client.HTTPConnection | None = None
+        self._key: tuple[str, str, int | None, float] | None = None
+
+    def _close_locked(self) -> None:
+        if self._conn is not None:
+            try:
+                self._conn.close()
+            finally:
+                self._conn = None
+                self._key = None
+
+    def close(self) -> None:
+        with self._lock:
+            self._close_locked()
+
+    def post(
+        self,
+        url: str,
+        headers: Mapping[str, str],
+        body: bytes,
+        timeout: float,
+    ) -> tuple[int, str]:
+        parts = urllib.parse.urlsplit(url)
+        if parts.scheme not in ("http", "https") or not parts.hostname:
+            raise OSError(f"unsupported URL scheme or host: {url!r}")
+        if urllib.request.getproxies().get(parts.scheme):
+            return _urlopen_post(url, headers, body, timeout)
+
+        target = parts.path or "/"
+        if parts.query:
+            target = f"{target}?{parts.query}"
+        key = (parts.scheme, parts.hostname, parts.port, float(timeout))
+        req_headers = dict(headers)
+        if not any(k.lower() == "connection" for k in req_headers):
+            req_headers["Connection"] = "keep-alive"
+
+        with self._lock:
+            for attempt in range(2):
+                reused = self._conn is not None and self._key == key
+                if not reused:
+                    self._close_locked()
+                    if parts.scheme == "https":
+                        self._conn = http.client.HTTPSConnection(
+                            parts.hostname,
+                            parts.port,
+                            timeout=timeout,
+                            context=ssl.create_default_context(),
+                        )
+                    else:
+                        self._conn = http.client.HTTPConnection(
+                            parts.hostname,
+                            parts.port,
+                            timeout=timeout,
+                        )
+                    self._key = key
+                assert self._conn is not None
+                try:
+                    self._conn.request("POST", target, body=body, headers=req_headers)
+                    resp = self._conn.getresponse()
+                    raw = resp.read().decode("utf-8", errors="replace")
+                    status = resp.status
+                    if resp.will_close:
+                        self._close_locked()
+                    return status, raw
+                except (http.client.HTTPException, OSError) as exc:
+                    self._close_locked()
+                    if reused and attempt == 0:
+                        continue
+                    raise OSError(str(exc)) from exc
+            raise OSError("connection retry exhausted")  # pragma: no cover
+
+
+def _default_fetch(url: str, init: FetchInit) -> FetchResponse:
+    status, raw = _urlopen_post(
+        url,
+        init["headers"],
+        init["body"].encode("utf-8"),
+        init["timeout"],
+    )
+    return FetchResponse(ok=200 <= status < 400, status=status, text=lambda: raw)
 
 
 def create_decisions_client(
@@ -221,7 +313,22 @@ def create_decisions_client(
             "OPENROUTER_API_KEY is not set",
             "the live client is built only when the caller passes a key",
         )
-    fetch = fetch_impl or _default_fetch
+    poster: _KeepAlivePoster | None = None
+    if fetch_impl is None:
+        poster = _KeepAlivePoster()
+
+        def fetch(url: str, init: FetchInit) -> FetchResponse:
+            if urllib.request.urlopen is not _STDLIB_URLOPEN:
+                return _default_fetch(url, init)
+            status, raw = poster.post(
+                url,
+                init["headers"],
+                init["body"].encode("utf-8"),
+                init["timeout"],
+            )
+            return FetchResponse(ok=200 <= status < 400, status=status, text=lambda: raw)
+    else:
+        fetch = fetch_impl
     pause = sleep or (lambda seconds: __import__("time").sleep(seconds))
     base = base_url.rstrip("/")
 
@@ -333,4 +440,6 @@ def create_decisions_client(
             )
         raise last_err or DecisionsError("exhausted retries", "see the previous errors")
 
+    if poster is not None:
+        client.close = poster.close  # type: ignore[attr-defined]
     return client

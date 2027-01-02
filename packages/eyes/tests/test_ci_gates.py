@@ -238,3 +238,23 @@ def test_version_is_a_release_number_not_a_placeholder():
         f"__version__ {package_version!r} is pre-1.0; SHIP_GATE requires a "
         f"v1.0.0 minimum for a shipped repo"
     )
+
+
+def test_active_root_ci_and_workspace_python_floors_agree():
+    """Active root CI checks lockfile freshness + docs site build, and workspace
+    members declare the same >=3.11 Python floor as the root manifest."""
+    import tomllib
+
+    workspace_root = REPO.parent.parent
+    root_ci = (workspace_root / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+    assert "uv lock --check" in root_ci
+    assert "uv sync --frozen" in root_ci
+    assert "not dogfood" in root_ci
+    assert "packages/eyes/site" in root_ci
+
+    root_py = tomllib.loads((workspace_root / "pyproject.toml").read_text(encoding="utf-8"))["project"]["requires-python"]
+    for member in ("decisions", "ears", "eyes"):
+        member_py = tomllib.loads(
+            (workspace_root / "packages" / member / "pyproject.toml").read_text(encoding="utf-8")
+        )["project"]["requires-python"]
+        assert member_py == root_py, f"{member} requires-python {member_py!r} != root {root_py!r}"
