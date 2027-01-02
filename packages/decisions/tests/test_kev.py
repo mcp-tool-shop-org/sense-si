@@ -488,3 +488,19 @@ def test_lomo_precomputed_table_matches_naive_reference_and_scales():
     elapsed = time.perf_counter() - t0
     assert len(large_fitted["temperatures"]) == 40
     assert elapsed < 2.0
+
+
+def test_fit_temperature_direct_matches_precomputed_and_handles_single_class():
+    import decisions.kev as kev
+
+    assert kev._fit_temperature([0.2, 0.8], [1, 1]) == 1.0
+    assert kev._fit_temperature([0.2, 0.8], [0, 0]) == 1.0
+
+    probs = [0.95, 0.9, 0.85, 0.15, 0.1, 0.05]
+    labels = [1, 1, 0, 1, 0, 0]
+    direct_t = kev._fit_temperature(probs, labels)
+    assert direct_t > 0.0
+    rows = [
+        {"mix": "train", "p": p, "y": y} for p, y in zip(probs, labels)
+    ] + [{"mix": "held", "p": 0.5, "y": 1}]
+    assert fit_lomo(rows)["temperatures"]["held"] == direct_t

@@ -620,3 +620,10 @@ def test_score_batch_precomputes_text_embedding_once_when_towers_available():
         img_unit = img_vec / img_vec.norm(p=2)
         expected = torch.sigmoid(torch.dot(img_unit, text_unit) * 10.0 - 0.5).item()
         assert scores[i] == pytest.approx(expected, rel=1e-6, abs=1e-6)
+
+    # Cover all _extract_feature_tensor unwrap branches (tensor, pooler_output, tuple)
+    raw = torch.tensor([[1.0, 2.0]])
+    assert torch.equal(SigLIPEngine._extract_feature_tensor(raw), raw)
+    pooled = type("Pooled", (), {"pooler_output": raw})()
+    assert torch.equal(SigLIPEngine._extract_feature_tensor(pooled), raw)
+    assert torch.equal(SigLIPEngine._extract_feature_tensor((raw, None)), raw)
