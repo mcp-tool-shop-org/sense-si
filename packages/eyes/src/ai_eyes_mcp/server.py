@@ -12,6 +12,7 @@ Tools:
   eyes_status       — Health check
 """
 
+import json
 import logging
 import os
 import sys
@@ -29,6 +30,7 @@ from ai_eyes_mcp.engine import (
     DEFAULT_DEVICE,
     DEFAULT_DTYPE,
     DEFAULT_THRESHOLD,
+    MAX_QUERY_LENGTH,
     SigLIPEngine,
     confidence_from_magnitude,
     configure_logging,
@@ -77,12 +79,21 @@ def _construct_engine() -> SigLIPEngine:
 engine = _construct_engine()
 
 
+# Mirror the engine's limits in tools/list, including nested array elements.
+QueryText = Annotated[str, Field(min_length=1, max_length=MAX_QUERY_LENGTH, pattern=r"\S")]
+BaselinePair = Annotated[list[Annotated[str, Field(min_length=1, pattern=r"\S")]], Field(min_length=2, max_length=2)]
+
+
+def _error(message: str, code: str = "invalid_input") -> ToolError:
+    return ToolError(json.dumps({"code": code, "message": message}, ensure_ascii=False))
+
+
 def _parse_baseline_pairs(baselines) -> list[tuple[str, str]] | None:
     """Caller-supplied 'these are not a match' pairs. None/empty → no floor."""
     if not baselines:
         return None
     if not isinstance(baselines, (list, tuple)):
-        raise ToolError(
+        raise _error(
             "baselines must be a list of [path_a, path_b] image path pairs; got "
             f"{type(baselines).__name__}"
         )
@@ -99,7 +110,7 @@ def _parse_baseline_pairs(baselines) -> list[tuple[str, str]] | None:
             or len(item) != 2
             or not all(isinstance(p, str) and p.strip() and "\x00" not in p for p in item)
         ):
-            raise ToolError(
+            raise _error(
                 "each baseline must be a pair of image paths "
                 "[path_a, path_b] that are NOT a match in this style; got "
                 f"{type(item).__name__} — pass a two-element list of "
@@ -132,29 +143,32 @@ def _tool_error(exc: Exception) -> ToolError:
     leak paths / stack detail) and the real error is logged at DEBUG.
     """
     if isinstance(exc, FileNotFoundError):
-        return ToolError(f"{exc} — check the path exists and points to a readable image file.")
+        return _error(f"{exc} — check the path exists and points to a readable image file.", "not_found")
     if isinstance(exc, ValueError):
         # Engine ValueErrors are already actionable (empty / too-long query,
         # corrupt or unsupported image).
-        return ToolError(f"Invalid input: {exc}")
+        return _error(f"Invalid input: {exc}")
     if "out of memory" in str(exc).lower() or exc.__class__.__name__ == "OutOfMemoryError":
-        return ToolError(
+        return _error(
             "GPU out of memory. Try AI_EYES_DTYPE=float16 (halves VRAM), a smaller "
-            "batch, or AI_EYES_DEVICE=cpu."
+            "batch, or AI_EYES_DEVICE=cpu.",
+            "out_of_memory",
         )
     logger.debug("unexpected engine error", exc_info=exc)
-    return ToolError(
+    return _error(
         "Scoring failed (unexpected internal error). Set AI_EYES_LOG_LEVEL=DEBUG "
-        "on the server for the full traceback."
+        "on the server for the full traceback.",
+        "scoring_failed",
     )
 
 
 def _load_error(exc: Exception) -> ToolError:
     """Sanitized load failure — never interpolate the raw exception (W1-SERVER-004)."""
     logger.debug("model load failed", exc_info=exc)
-    return ToolError(
+    return _error(
         "Model not loaded. Check AI_EYES_MODEL_DIR, AI_EYES_DEVICE, and network. "
-        "Set AI_EYES_LOG_LEVEL=DEBUG on the server for the full traceback."
+        "Set AI_EYES_LOG_LEVEL=DEBUG on the server for the full traceback.",
+        "model_unavailable",
     )
 
 
@@ -207,8 +221,8 @@ _READ_ONLY_ANNOTATIONS = ToolAnnotations(
 @mcp.tool(annotations=_READ_ONLY_ANNOTATIONS)
 def image_contains(
     image_path: Annotated[str, Field(description="Absolute path to the image file")],
-    query: Annotated[str, Field(description="What to look for (e.g. 'a person holding a sword', 'a login button', 'a red car')")],
-    threshold: Annotated[float, Field(description="Score threshold for 'present' verdict (default 0.02; scores are query-phrasing sensitive — see docstring)")] = DEFAULT_THRESHOLD,
+    query: Annotated[QueryText, Field(description="What to look for (e.g. 'a person holding a sword', 'a login button', 'a red car')")],
+    threshold: Annotated[float, Field(ge=0, le=1, description="Score threshold for 'present' verdict (default 0.02; scores are query-phrasing sensitive — see docstring)")] = DEFAULT_THRESHOLD,
 ) -> dict:
     """Check if an image contains something described by the query.
 
@@ -227,7 +241,7 @@ def image_contains(
     """
     t0 = time.perf_counter()
     if not (0.0 <= threshold <= 1.0):  # NaN-safe: a NaN threshold fails the chained compare
-        raise ToolError("threshold must be between 0.0 and 1.0 (sigmoid score range)")
+        raise _error("threshold must be between 0.0 and 1.0 (sigmoid score range)")
     image_path = str(Path(image_path).resolve())
     _ensure_engine_ready()
     try:
@@ -253,7 +267,7 @@ def image_contains(
 @mcp.tool(annotations=_READ_ONLY_ANNOTATIONS)
 def image_classify(
     image_path: Annotated[str, Field(description="Absolute path to the image file")],
-    labels: Annotated[list[str], Field(description="Candidate labels to score (e.g. ['cat', 'dog', 'bird'])")],
+    labels: Annotated[list[QueryText], Field(min_length=1, max_length=20, description="Candidate labels to score (e.g. ['cat', 'dog', 'bird'])")],
 ) -> dict:
     """Score an image against multiple candidate labels.
 
@@ -267,9 +281,9 @@ def image_classify(
     yes/no against caller-supplied contrasts, prefer ``image_verify``.
     """
     if not labels:
-        raise ToolError("At least one label is required")
+        raise _error("At least one label is required")
     if len(labels) > 20:
-        raise ToolError("Maximum 20 labels per call")
+        raise _error("Maximum 20 labels per call")
 
     t0 = time.perf_counter()
     image_path = str(Path(image_path).resolve())
@@ -310,7 +324,7 @@ def image_compare(
     image_a: Annotated[str, Field(description="Absolute path to the first image")],
     image_b: Annotated[str, Field(description="Absolute path to the second image")],
     baselines: Annotated[
-        list[list[str]] | None,
+        list[BaselinePair] | None,
         Field(
             description=(
                 "Pairs of images that are NOT a match in this style. A-B is "
@@ -364,10 +378,10 @@ def image_compare(
 @mcp.tool(annotations=_READ_ONLY_ANNOTATIONS)
 def image_rank(
     reference: Annotated[str, Field(description="Absolute path to the reference image")],
-    candidates: Annotated[list[str], Field(description="Candidate image paths to rank against the reference")],
-    k: Annotated[int, Field(description="Maximum matches to return")] = 5,
+    candidates: Annotated[list[str], Field(min_length=1, max_length=100, description="Candidate image paths to rank against the reference")],
+    k: Annotated[int, Field(ge=1, description="Maximum matches to return")] = 5,
     baselines: Annotated[
-        list[list[str]] | None,
+        list[BaselinePair] | None,
         Field(
             description=(
                 "Pairs of images that are NOT a match in this style. Candidates "
@@ -386,11 +400,11 @@ def image_rank(
     ``nothing_close`` is true.
     """
     if not candidates:
-        raise ToolError("At least one candidate is required")
+        raise _error("At least one candidate is required")
     if len(candidates) > 100:
-        raise ToolError("Maximum 100 candidates per call")
+        raise _error("Maximum 100 candidates per call")
     if k < 1:
-        raise ToolError("k must be >= 1")
+        raise _error("k must be >= 1")
     t0 = time.perf_counter()
     reference = str(Path(reference).resolve())
     candidates = [str(Path(p).resolve()) for p in candidates]
@@ -446,9 +460,9 @@ def image_rank(
 
 @mcp.tool(annotations=_READ_ONLY_ANNOTATIONS)
 def image_score_batch(
-    image_paths: Annotated[list[str], Field(description="List of absolute image file paths")],
-    query: Annotated[str, Field(description="What to look for in each image")],
-    threshold: Annotated[float, Field(description="Score threshold for 'present' verdict")] = DEFAULT_THRESHOLD,
+    image_paths: Annotated[list[str], Field(min_length=1, max_length=100, description="List of absolute image file paths")],
+    query: Annotated[QueryText, Field(description="What to look for in each image")],
+    threshold: Annotated[float, Field(ge=0, le=1, description="Score threshold for 'present' verdict")] = DEFAULT_THRESHOLD,
 ) -> dict:
     """Score multiple images against a single query.
 
@@ -456,11 +470,11 @@ def image_score_batch(
     cherry-picking the best match, or scanning a directory of images.
     """
     if not image_paths:
-        raise ToolError("At least one image path is required")
+        raise _error("At least one image path is required")
     if len(image_paths) > 100:
-        raise ToolError("Maximum 100 images per batch")
+        raise _error("Maximum 100 images per batch")
     if not (0.0 <= threshold <= 1.0):  # NaN-safe: a NaN threshold fails the chained compare
-        raise ToolError("threshold must be between 0.0 and 1.0 (sigmoid score range)")
+        raise _error("threshold must be between 0.0 and 1.0 (sigmoid score range)")
 
     t0 = time.perf_counter()
     image_paths = [str(Path(p).resolve()) for p in image_paths]
@@ -485,16 +499,16 @@ def image_score_batch(
                 "present": present,
             })
         except FileNotFoundError:
-            errors.append({"path": path, "error": "not found"})
+            errors.append({"path": path, "error": "not found", "code": "not_found"})
         except ValueError as e:
             # Sanitized: never leak raw PIL/exception text (may include absolute
             # paths / internals) into the response. "invalid image" covers
             # corrupt, unsupported-format, and decompression-bomb cases.
             logger.debug("batch item failed (invalid image): %s", e)
-            errors.append({"path": path, "error": "invalid image"})
+            errors.append({"path": path, "error": "invalid image", "code": "invalid_image"})
         except Exception as e:
             logger.debug("batch item failed: %s", e)
-            errors.append({"path": path, "error": "scoring failed"})
+            errors.append({"path": path, "error": "scoring failed", "code": "scoring_failed"})
 
     present_count = sum(1 for r in results if r["present"])
 
@@ -529,7 +543,10 @@ def eyes_status() -> dict:
     The model loads lazily on first tool call — this tool does NOT trigger loading.
     """
     t0 = time.perf_counter()
-    result = engine.status()
+    try:
+        result = engine.status()
+    except Exception as exc:
+        raise _tool_error(exc) from None
     if not result.get("loaded"):
         result["note"] = (
             "Model not loaded yet — the first image tool call loads SigLIP2 "
@@ -561,8 +578,8 @@ def eyes_status() -> dict:
 @mcp.tool(annotations=_READ_ONLY_ANNOTATIONS)
 def image_verify(
     image_path: Annotated[str, Field(description="Absolute path to the image file")],
-    target: Annotated[str, Field(description="The hypothesis to verify (e.g. 'a knight with a sword')")],
-    alternatives: Annotated[list[str], Field(description="Contrast alternatives to rank the target against — REQUIRED (this is a relative verdict), e.g. ['a goblin cook', 'a bard']")],
+    target: Annotated[QueryText, Field(description="The hypothesis to verify (e.g. 'a knight with a sword')")],
+    alternatives: Annotated[list[QueryText], Field(min_length=1, description="Contrast alternatives to rank the target against — REQUIRED (this is a relative verdict), e.g. ['a goblin cook', 'a bard']")],
 ) -> dict:
     """Honest RELATIVE verdict: is `target` a better description of the image than
     the caller-supplied `alternatives`?

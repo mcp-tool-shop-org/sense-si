@@ -2,8 +2,20 @@
 
 ## Install
 
+From the sense-si repository root in an activated virtual environment, run
+
+```bash
+cd packages/eyes
+pip install -e .
+ai-eyes --help
+ai-eyes --version
 ```
-pip install <ai_eyes_mcp wheel>     # or, from a checkout:  pip install -e .
+
+Help and version exit without starting the server. To run the package tests from the same directory without model weights, use
+
+```bash
+pip install -e ".[dev]"
+pytest -m "not dogfood"
 ```
 
 Requires Python ≥3.10 and the declared deps (`torch`, `transformers`, `fastmcp`, `pillow`, `numpy`). The SigLIP2 model (`google/siglip2-so400m-patch14-384`, ~1.6 GB) downloads on first use to the HuggingFace cache; set `AI_EYES_MODEL_DIR` / `HF_HOME` to point at an existing cache.
