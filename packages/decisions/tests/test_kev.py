@@ -417,3 +417,74 @@ def test_kev_client_reuses_one_keepalive_connection_and_reports_unreachable():
     # Dead port surfaces DecisionsError("cannot reach Kev").
     with pytest.raises(DecisionsError, match="cannot reach Kev"):
         client(req)
+
+
+def test_lomo_precomputed_table_matches_naive_reference_and_scales():
+    import math
+    import time
+
+    import decisions.kev as kev
+
+    rows = []
+    for m in range(8):
+        for i in range(12):
+            y = (m + i) % 2
+            raw_p = 0.05 + 0.9 * (((m * 7 + i * 13) % 19) / 18.0)
+            p = raw_p if y == 1 else (1.0 - raw_p * 0.7)
+            rows.append({"mix": f"mix-{m}", "y": y, "p": round(min(0.99, max(0.01, p)), 4)})
+
+    fitted = fit_lomo(rows)
+
+    # Naive O(M * N * T) reference matching the original loop specification.
+    candidates = kev._TEMP_CANDIDATES
+
+    def naive_fit(train_rows):
+        if len({r["y"] for r in train_rows}) < 2:
+            return 1.0
+        best_t = 1.0
+        best_nll = math.inf
+        for temp in candidates:
+            nll = 0.0
+            for r in train_rows:
+                scaled = kev._clip(kev._scale(r["p"], temp))
+                nll -= math.log(scaled) if r["y"] == 1 else math.log(1.0 - scaled)
+            closer = abs(temp - 1.0) < abs(best_t - 1.0)
+            if nll < best_nll - 1e-12 or (abs(nll - best_nll) <= 1e-12 and closer):
+                best_nll = nll
+                best_t = temp
+        return best_t
+
+    mixes = sorted({r["mix"] for r in rows})
+    expected_temps = {}
+    expected_fold_brier = {}
+    all_brier = []
+    all_base = []
+    for held in mixes:
+        train = [r for r in rows if r["mix"] != held]
+        test = [r for r in rows if r["mix"] == held]
+        t = naive_fit(train)
+        expected_temps[held] = t
+        fold_b = [(kev._scale(r["p"], t) - r["y"]) ** 2 for r in test]
+        expected_fold_brier[held] = sum(fold_b) / len(fold_b)
+        all_brier.extend(fold_b)
+        all_base.extend([(r["p"] - r["y"]) ** 2 for r in test])
+
+    assert fitted["temperatures"] == expected_temps
+    assert fitted["fold_brier"] == pytest.approx(
+        [expected_fold_brier[mix] for mix in mixes], rel=1e-12, abs=1e-12
+    )
+    assert fitted["brier"] == pytest.approx(sum(all_brier) / len(all_brier), rel=1e-12, abs=1e-12)
+    base_rate = sum(r["y"] for r in rows) / len(rows)
+    assert fitted["base_brier"] == pytest.approx(base_rate * (1.0 - base_rate), rel=1e-12, abs=1e-12)
+
+    # Scaling check: 40 mixes x 20 rows = 800 rows should complete well under 2 seconds.
+    large_rows = [
+        {"mix": f"m{m}", "y": (m + i) % 2, "p": 0.1 + 0.8 * (((m * 3 + i) % 10) / 9.0)}
+        for m in range(40)
+        for i in range(20)
+    ]
+    t0 = time.perf_counter()
+    large_fitted = fit_lomo(large_rows)
+    elapsed = time.perf_counter() - t0
+    assert len(large_fitted["temperatures"]) == 40
+    assert elapsed < 2.0

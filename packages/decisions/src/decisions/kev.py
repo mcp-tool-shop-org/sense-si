@@ -305,35 +305,54 @@ def create_kev_client(
     return client
 
 
+_TEMP_CANDIDATES: tuple[float, ...] = (
+    1.0,
+    *(10 ** (step / 20.0) for step in range(-40, 41)),
+)
+
+
 def _clip(probability: float) -> float:
     return min(1.0 - _LOGIT_CLIP, max(_LOGIT_CLIP, float(probability)))
 
 
-def _scale(probability: float, temperature: float) -> float:
-    logit = math.log(_clip(probability) / (1.0 - _clip(probability)))
+def _logit(probability: float) -> float:
+    clipped = _clip(probability)
+    return math.log(clipped / (1.0 - clipped))
+
+
+def _scale_logit(logit: float, temperature: float) -> float:
     return 1.0 / (1.0 + math.exp(-logit / temperature))
+
+
+def _scale(probability: float, temperature: float) -> float:
+    return _scale_logit(_logit(probability), temperature)
+
+
+def _pick_best_temperature(nll_by_candidate: Sequence[float]) -> float:
+    best_nll = math.inf
+    best_t = 1.0
+    for temperature, nll in zip(_TEMP_CANDIDATES, nll_by_candidate):
+        closer = abs(temperature - 1.0) < abs(best_t - 1.0)
+        if nll < best_nll - 1e-12 or (abs(nll - best_nll) <= 1e-12 and closer):
+            best_nll = nll
+            best_t = temperature
+    return best_t
 
 
 def _fit_temperature(probs: Sequence[float], labels: Sequence[int]) -> float:
     """NLL on this fold's training mixes. One class has nothing to fit."""
     if len(set(labels)) < 2:
         return 1.0
-    candidates = [1.0]
-    for step in range(-40, 41):
-        candidates.append(10 ** (step / 20.0))
-    best_nll = math.inf
-    best_t = 1.0
-    for temperature in candidates:
+    logits = [_logit(probability) for probability in probs]
+    nll_by_candidate: list[float] = []
+    for temperature in _TEMP_CANDIDATES:
         nll = 0.0
-        for probability, label in zip(probs, labels):
-            scaled = _scale(probability, temperature)
+        for logit, label in zip(logits, labels):
+            scaled = _scale_logit(logit, temperature)
             picked = scaled if label else 1.0 - scaled
             nll -= math.log(max(picked, _LOGIT_CLIP))
-        closer = abs(temperature - 1.0) < abs(best_t - 1.0)
-        if nll < best_nll - 1e-12 or (abs(nll - best_nll) <= 1e-12 and closer):
-            best_nll = nll
-            best_t = temperature
-    return best_t
+        nll_by_candidate.append(nll)
+    return _pick_best_temperature(nll_by_candidate)
 
 
 def _lomo_row(row: object) -> tuple[str, float, int]:
@@ -356,27 +375,58 @@ def fit_lomo(rows: Sequence[Mapping[str, object]]) -> dict:
         raise DecisionsError("leave-one-mix-out needs more than one row", "pass the scored phrases")
     parsed_rows = [_lomo_row(row) for row in rows]
     mixes: list[str] = []
-    for mix, _prob, _label in parsed_rows:
-        if mix not in mixes:
+    mix_indices: dict[str, list[int]] = {}
+    for index, (mix, _prob, _label) in enumerate(parsed_rows):
+        if mix not in mix_indices:
             mixes.append(mix)
+            mix_indices[mix] = []
+        mix_indices[mix].append(index)
     if len(mixes) < 2:
         raise DecisionsError("leave-one-mix-out needs two mixes", "group the phrases by mix")
+
+    # 9f80f117: precompute clipped logits and per-mix NLL tables once in O(N * T)
+    # instead of re-scanning all training rows and recomputing logits per fold.
+    num_temps = len(_TEMP_CANDIDATES)
+    logits = [_logit(prob) for _mix, prob, _label in parsed_rows]
+    total_rows = len(parsed_rows)
+    total_pos = 0
+    total_nll = [0.0] * num_temps
+    mix_pos: dict[str, int] = {mix: 0 for mix in mixes}
+    mix_nll: dict[str, list[float]] = {mix: [0.0] * num_temps for mix in mixes}
+
+    for (mix, _prob, label), logit in zip(parsed_rows, logits):
+        if label:
+            total_pos += 1
+            mix_pos[mix] += 1
+        m_nll = mix_nll[mix]
+        for t_idx, temperature in enumerate(_TEMP_CANDIDATES):
+            scaled = _scale_logit(logit, temperature)
+            picked = scaled if label else 1.0 - scaled
+            loss = -math.log(max(picked, _LOGIT_CLIP))
+            m_nll[t_idx] += loss
+            total_nll[t_idx] += loss
+
     temperatures: dict[str, float] = {}
     fold_brier: list[float] = []
     fold_base: list[float] = []
-    calibrated: list[float | None] = [None] * len(parsed_rows)
-    base_rate: list[float | None] = [None] * len(parsed_rows)
+    calibrated: list[float | None] = [None] * total_rows
+    base_rate: list[float | None] = [None] * total_rows
     for held in mixes:
-        train = [item for item in parsed_rows if item[0] != held]
-        test_at = [index for index, item in enumerate(parsed_rows) if item[0] == held]
-        labels = [item[2] for item in train]
-        temperature = _fit_temperature([item[1] for item in train], labels)
+        test_at = mix_indices[held]
+        train_count = total_rows - len(test_at)
+        train_pos = total_pos - mix_pos[held]
+        if train_pos == 0 or train_pos == train_count:
+            temperature = 1.0
+        else:
+            held_nll = mix_nll[held]
+            fold_nll = [total_nll[i] - held_nll[i] for i in range(num_temps)]
+            temperature = _pick_best_temperature(fold_nll)
         temperatures[held] = temperature
-        rate = sum(labels) / len(labels)
+        rate = train_pos / train_count
         model_loss = []
         base_loss = []
         for index in test_at:
-            probability = _scale(parsed_rows[index][1], temperature)
+            probability = _scale_logit(logits[index], temperature)
             label = parsed_rows[index][2]
             calibrated[index] = probability
             base_rate[index] = rate
