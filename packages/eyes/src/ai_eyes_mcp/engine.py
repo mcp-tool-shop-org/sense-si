@@ -506,11 +506,22 @@ class SigLIPEngine:
             for q, p in zip(unique_queries, probs)
         }
 
-    def _encode_text(self, query: str) -> dict:
-        """Encode a text query once and return the tokenized tensors.
+    @staticmethod
+    def _extract_feature_tensor(output) -> torch.Tensor:
+        """Unwrap tensor or BaseModelOutputWithPooling from HF feature encoders."""
+        if isinstance(output, torch.Tensor):
+            return output
+        pooler = getattr(output, "pooler_output", None)
+        if isinstance(pooler, torch.Tensor):
+            return pooler
+        return output[0]
 
-        The returned dict contains the text-side input tensors on the
-        correct device, ready to be merged with per-image inputs.
+    def _encode_text(self, query: str) -> dict:
+        """Encode a text query once and return tokenized tensors plus cached text
+        embedding when the model exposes separate feature towers (cc1df0a8).
+
+        Precomputing the normalized text embedding once avoids running the full
+        SigLIP2 text transformer on every image during ``score_batch``.
         """
         # Validate here so image_score_batch (which calls this directly rather
         # than going through score/score_multi) enforces the same query contract
@@ -524,15 +535,29 @@ class SigLIPEngine:
             truncation=True,  # >64-token queries would otherwise crash the forward pass
             return_tensors="pt",
         ).to(self.device)
+        if (
+            hasattr(self._model, "get_text_features")
+            and hasattr(self._model, "get_image_features")
+            and hasattr(self._model, "logit_scale")
+        ):
+            with self._forward_lock, torch.no_grad():
+                text_embeds = self._extract_feature_tensor(
+                    self._model.get_text_features(**text_inputs)
+                )
+                text_embeds = text_embeds / text_embeds.norm(p=2, dim=-1, keepdim=True)
+            encoded = dict(text_inputs)
+            encoded["_precomputed_text_embeds"] = text_embeds
+            return encoded
         return text_inputs
 
     def _score_with_text_inputs(
         self, image_path: str, text_inputs: dict, truncated: bool = False
     ) -> Score:
-        """Score a single image using pre-encoded text tensors.
+        """Score a single image using pre-encoded text tensors or text embeddings.
 
-        Skips text encoding — only processes the image and runs the
-        forward pass with the pre-computed text input tensors.
+        When ``_encode_text`` precomputed normalized text embeddings (cc1df0a8),
+        only the vision tower runs per image (batch size 1 preserved). Falls back
+        to ``self._model(**combined)`` when stub/test models omit feature towers.
         """
         self._ensure_loaded()
         image = self._load_image(image_path)
@@ -541,8 +566,37 @@ class SigLIPEngine:
             return_tensors="pt",
         ).to(self.device)
 
-        # Merge text and image tensors for the forward pass
-        combined = {**text_inputs, **image_inputs}
+        precomputed = (
+            text_inputs.get("_precomputed_text_embeds")
+            if isinstance(text_inputs, dict)
+            else None
+        )
+        if (
+            precomputed is not None
+            and hasattr(self._model, "get_image_features")
+            and hasattr(self._model, "logit_scale")
+        ):
+            with self._forward_lock, torch.no_grad():
+                image_embeds = self._extract_feature_tensor(
+                    self._model.get_image_features(**image_inputs)
+                )
+                image_embeds = image_embeds / image_embeds.norm(p=2, dim=-1, keepdim=True)
+                text_embeds = precomputed.to(image_embeds.device)
+                logit_scale = self._model.logit_scale.to(image_embeds.device).exp()
+                logits = torch.matmul(image_embeds, text_embeds.t()) * logit_scale
+                logit_bias = getattr(self._model, "logit_bias", None)
+                if logit_bias is not None:
+                    logits = logits + logit_bias.to(image_embeds.device)
+                prob = torch.sigmoid(logits[0, 0]).item()
+            return Score(prob, truncated=truncated, revision=self._resolved_revision)
+
+        # Fallback: merge raw text and image tensors for the full forward pass
+        raw_text = (
+            {k: v for k, v in text_inputs.items() if k != "_precomputed_text_embeds"}
+            if isinstance(text_inputs, dict)
+            else text_inputs
+        )
+        combined = {**raw_text, **image_inputs}
 
         with self._forward_lock, torch.no_grad():
             outputs = self._model(**combined)

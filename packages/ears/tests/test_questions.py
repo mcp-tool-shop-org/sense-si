@@ -379,3 +379,68 @@ def test_kev_which_take_stays_unanswered():
             instructions=INSTRUCTIONS,
             client=_result(answer, model="other", dated=KEV_REVISION),
         )
+
+
+def test_load_question_result_enforces_schema_kev_and_band_invariants():
+    jev_clean = {
+        "question": "phrase_clean",
+        "model": PINNED_MODEL,
+        "dated": PINNED_DATE,
+        "probabilities": {"yes": 0.9},
+        "uncertain": False,
+        "band": [0.35, 0.65],
+    }
+    assert load_question_result(jev_clean).uncertain is False
+
+    jev_take = {
+        "question": "which_take",
+        "model": PINNED_MODEL,
+        "dated": PINNED_DATE,
+        "probabilities": {"take-a": 0.8, "take-b": 0.2},
+        "uncertain": False,
+        "band": [0.35, 0.65],
+        "confidence": 0.85,
+    }
+    assert load_question_result(jev_take).uncertain is False
+
+    kev_clean = {
+        "question": "phrase_clean",
+        "model": KEV_MODEL,
+        "dated": KEV_REVISION,
+        "probabilities": {"yes": 0.92},
+        "uncertain": True,
+        "band": [0.0, 1.0],
+    }
+    assert load_question_result(kev_clean).band == (0.0, 1.0)
+
+    # Unknown question kind
+    with pytest.raises(EarsError, match="unknown question result kind"):
+        load_question_result({**jev_clean, "question": "mystery_gate"})
+
+    # phrase_clean requires exact {"yes"} keys
+    with pytest.raises(EarsError, match="exactly the 'yes' probability"):
+        load_question_result({**jev_clean, "probabilities": {"no": 0.1}})
+    with pytest.raises(EarsError, match="exactly the 'yes' probability"):
+        load_question_result({**jev_clean, "probabilities": {"yes": 0.9, "no": 0.1}})
+
+    # which_take requires >= 2 non-empty keys
+    with pytest.raises(EarsError, match="at least two non-empty take probabilities"):
+        load_question_result({**jev_take, "probabilities": {"take-a": 0.9}})
+    with pytest.raises(EarsError, match="at least two non-empty take probabilities"):
+        load_question_result({**jev_take, "probabilities": {"take-a": 0.9, "  ": 0.1}})
+
+    # Kev contract: unanswered band (0.0, 1.0) and uncertain=True
+    with pytest.raises(EarsError, match="unanswered band"):
+        load_question_result({**kev_clean, "band": [0.35, 0.65]})
+    with pytest.raises(EarsError, match="must remain uncertain"):
+        load_question_result({**kev_clean, "uncertain": False})
+
+    # Jev abstain-band consistency for phrase_clean and which_take
+    with pytest.raises(EarsError, match="contradicts"):
+        load_question_result({**jev_clean, "uncertain": True})
+    with pytest.raises(EarsError, match="contradicts"):
+        load_question_result({**jev_clean, "probabilities": {"yes": 0.5}, "uncertain": False})
+    with pytest.raises(EarsError, match="contradicts"):
+        load_question_result({**jev_take, "uncertain": True})
+    with pytest.raises(EarsError, match="contradicts"):
+        load_question_result({**jev_take, "confidence": None, "uncertain": False})

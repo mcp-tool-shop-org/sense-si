@@ -552,3 +552,78 @@ def test_server_main_starts_the_stdio_server(monkeypatch):
 
     monkeypatch.setattr(server.mcp, "run", lambda: None)
     server.main()
+
+
+def test_score_batch_precomputes_text_embedding_once_when_towers_available():
+    import math
+
+    class _TwoTowerProc:
+        def __init__(self):
+            self.tokenizer = None
+
+        def __call__(self, text=None, images=None, **_kwargs):
+            data = {}
+            if text is not None:
+                data["input_ids"] = torch.tensor([[1, 2, 3]])
+            if images is not None:
+                data["pixel_values"] = torch.tensor([[float(images)]])
+            return _Tensors(data)
+
+    class _TwoTowerModel(torch.nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.logit_scale = torch.nn.Parameter(torch.tensor([math.log(10.0)]))
+            self.logit_bias = torch.nn.Parameter(torch.tensor([-0.5]))
+            self.config = type(
+                "C",
+                (),
+                {
+                    "_commit_hash": _PIN,
+                    "text_config": type("T", (), {"max_position_embeddings": 64})(),
+                },
+            )()
+            self.text_calls = 0
+            self.image_calls = 0
+            self.full_calls = 0
+
+        def get_text_features(self, **_kwargs):
+            self.text_calls += 1
+            return torch.tensor([[3.0, 4.0]])
+
+        def get_image_features(self, pixel_values, **_kwargs):
+            self.image_calls += 1
+            val = float(pixel_values[0, 0].item())
+            return torch.tensor([[val + 1.0, 2.0]])
+
+        def __call__(self, **_kwargs):
+            self.full_calls += 1
+            raise AssertionError("full dual-encoder forward should not run when feature towers exist")
+
+    engine = SigLIPEngine()
+    model = _TwoTowerModel()
+    engine._processor = _TwoTowerProc()
+    engine._model = model
+    engine._resolved_revision = _PIN
+    engine._load_image = lambda path: int(path.split("-")[1].split(".")[0])
+
+    paths = [f"img-{i}.png" for i in range(10)]
+    scores = engine.score_batch(paths, "a knight")
+
+    assert model.text_calls == 1
+    assert model.image_calls == 10
+    assert model.full_calls == 0
+    assert len(scores) == 10
+
+    text_unit = torch.tensor([3.0, 4.0]) / 5.0
+    for i in range(len(paths)):
+        img_vec = torch.tensor([float(i) + 1.0, 2.0])
+        img_unit = img_vec / img_vec.norm(p=2)
+        expected = torch.sigmoid(torch.dot(img_unit, text_unit) * 10.0 - 0.5).item()
+        assert scores[i] == pytest.approx(expected, rel=1e-6, abs=1e-6)
+
+    # Cover all _extract_feature_tensor unwrap branches (tensor, pooler_output, tuple)
+    raw = torch.tensor([[1.0, 2.0]])
+    assert torch.equal(SigLIPEngine._extract_feature_tensor(raw), raw)
+    pooled = type("Pooled", (), {"pooler_output": raw})()
+    assert torch.equal(SigLIPEngine._extract_feature_tensor(pooled), raw)
+    assert torch.equal(SigLIPEngine._extract_feature_tensor((raw, None)), raw)

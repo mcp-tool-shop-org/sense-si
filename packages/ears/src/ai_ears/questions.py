@@ -111,18 +111,47 @@ def load_question_result(payload: dict) -> QuestionResult:
     }
     if not probs:
         raise EarsError("question result needs probabilities")
+    question = payload["question"]
+    if question == "phrase_clean":
+        if set(probs) != {"yes"}:
+            raise EarsError("phrase_clean question result must have exactly the 'yes' probability")
+    elif question == "which_take":
+        if len(probs) < 2 or any(not k.strip() for k in probs):
+            raise EarsError("which_take question result needs at least two non-empty take probabilities")
+    else:
+        raise EarsError(f"unknown question result kind: {question!r}")
+
+    band = _band(payload["band"])
+    confidence = (
+        None
+        if payload.get("confidence") is None
+        else _unit(payload["confidence"], "confidence")
+    )
+    uncertain = payload["uncertain"]
+
+    # 26ef0df1: enforce Kev unanswered contract and Jev abstain-band invariants on reload.
+    if (payload["model"], payload["dated"]) == (KEV_MODEL, KEV_REVISION):
+        if band != KEV_UNANSWERED_BAND:
+            raise EarsError("Kev question result must carry the unanswered band (0.0, 1.0)")
+        if not uncertain:
+            raise EarsError("Kev question result must remain uncertain (unanswered)")
+    else:
+        expected_uncertain = (
+            _in_band(probs["yes"], band)
+            if question == "phrase_clean"
+            else (confidence is None or _in_band(confidence, band))
+        )
+        if uncertain != expected_uncertain:
+            raise EarsError("question result uncertain flag contradicts its band and probability/confidence")
+
     return QuestionResult(
-        question=payload["question"],
+        question=question,
         model=payload["model"],
         dated=payload["dated"],
         probabilities=probs,
-        uncertain=payload["uncertain"],
-        band=_band(payload["band"]),
-        confidence=(
-            None
-            if payload.get("confidence") is None
-            else _unit(payload["confidence"], "confidence")
-        ),
+        uncertain=uncertain,
+        band=band,
+        confidence=confidence,
         cost=None if payload.get("cost") is None else _finite_number(payload["cost"], "cost"),
     )
 
